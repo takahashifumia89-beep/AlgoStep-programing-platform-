@@ -28,4 +28,5 @@ GitHub Actions запускает проверку типов и сборку. �
 | Команда публикации | `pnpm exec wrangler deploy` |
 | Каталог файлов | `dist` |
 
-Для прямого деплоя войдите в Cloudflare через Wrangler и выполните `pnpm deploy`. Конфигурацию и сборку можно проверить локально командой `pnpm exec wrangler deploy --dry-run`.
+Для прямого деплоя войдите в Cloudflare через Wrangler и выполните `pnpm deploy`. Конфигурацию и сборку можно проверить локально командой `pnpm exec wrangler deploy --dry-rdeployments
+deployments
