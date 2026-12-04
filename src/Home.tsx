@@ -27,7 +27,7 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
             <button className={btn} onClick={onLogin}>{signedIn ? text('Dashboard', 'Кабинет', 'Кабинет') : text('Sign in', 'Войти', 'Кіру')}</button>
           </div>
         </div>
-        <div className={`${panel} overflow-hidden shadow-sm`}>
+        <div className={`${panel} overflow-hidden text-ink shadow-sm`}>
           <div className="flex items-center justify-between enkodra-hero border-b border-line px-5 py-3">
             <span className="inline-flex items-center gap-2 text-sm font-semibold"><Code2 size={18} className="text-accent"/> {text('Example problem', 'Пример задачи', 'Есеп мысалы')}</span>
             <span className="font-mono text-xs text-accent">Python</span>
