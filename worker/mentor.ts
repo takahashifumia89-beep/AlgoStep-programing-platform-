@@ -84,6 +84,6 @@ export async function mentor(db: D1Database, ai: Ai | undefined, userId: string,
   } catch {
     return { status: 503, error: 'mentor_unavailable' } as const
   } finally {
-    clearTimeout(timer)
+    if (timer !== undefined) clearTimeout(timer)
   }
 }
