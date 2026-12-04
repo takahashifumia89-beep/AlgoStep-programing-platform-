@@ -65,7 +65,7 @@ export default function Dashboard({ locale, user, view, go, dark, onLearning, on
   ] as const
 
   return <div className="min-w-0 space-y-6">
-    <h2 className="text-xl font-bold">{view === 'cabinet' ? text(`Welcome, ${user.username}`, `Привет, ${user.username}`, `Сәлем, ${user.username}`) : pages.find(page => page[0] === view)?.[2]}</h2>
+    {view !== 'problems' && view !== 'learn' && view !== 'quiz' && view !== 'visual' && <h2 className="text-xl font-bold">{view === 'cabinet' ? text(`Welcome, ${user.username}`, `Привет, ${user.username}`, `Сәлем, ${user.username}`) : pages.find(page => page[0] === view)?.[2]}</h2>}
     {!!loadError && <p role="alert" className="flex flex-wrap items-center gap-3 text-danger">{apiError(loadError, locale)} <button className={btn} onClick={refresh}>{text('Retry', 'Повторить', 'Қайталау')}</button></p>}
     {view === 'cabinet' && <>
 

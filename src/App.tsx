@@ -6,8 +6,10 @@ import type { MentorContext } from './mentorContext'
 import { ProgrammingLocale } from './programming/locale'
 import { tr } from './contentLocales'
 import Dashboard from './Dashboard'
+import GuestChallenges from './GuestChallenges'
+import { pageFor, workspaceItems, type WorkspacePage } from './workspaceNavigation'
 import Home from './Home'
-import { protectedRoutes, pathFor, routeFrom, type Route } from './routes'
+import { cabinetRoutes, protectedRoutes, pathFor, routeFrom, type Route } from './routes'
 import { btn, muted, primary, readLocal, writeLocal } from './ui'
 
 const Compiler = lazy(() => import('./Compiler'))
@@ -21,6 +23,7 @@ export default function App() {
     return [0, 1, 2].includes(value) ? value : 1
   })
   const [route, setRoute] = useState<Route>(currentRoute)
+  const [search, setSearch] = useState(() => location.search)
   const [mentorContext, setMentorContext] = useState<MentorContext>()
   const [user, setUser] = useState<User | null | undefined>()
   const [theme, setTheme] = useState(() => readLocal<string>('algostep-theme', readLocal<string>('algostep-lab-theme', '')) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
@@ -33,10 +36,11 @@ export default function App() {
   const [sessionError, setSessionError] = useState<unknown>()
   const [logoutBusy, setLogoutBusy] = useState(false)
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
+  const workspace = pageFor(route, search)
   const isPublic = route === 'home' || route === 'compiler' || route === 'programming' || route === 'login' || route === 'register'
 
   useEffect(() => {
-    const update = () => setRoute(currentRoute())
+    const update = () => { setRoute(currentRoute()); setSearch(location.search) }
     window.addEventListener('popstate', update)
     window.addEventListener('hashchange', update)
     return () => {
@@ -62,7 +66,13 @@ export default function App() {
     if (location.pathname !== pathFor(next) || location.search !== search || location.hash)
       history.pushState(null, '', pathFor(next) + search)
     setRoute(next)
+    setSearch(search)
     window.scrollTo(0, 0)
+  }
+
+  function openPage(page: WorkspacePage) {
+    if (page === 'compiler' || page === 'mentor') go(page)
+    else go('programming', page === 'lessons' ? '' : '?section=' + page)
   }
 
   function openMentor(context: MentorContext) {
@@ -98,26 +108,21 @@ export default function App() {
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-10">
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2.5 text-xl font-extrabold">
-          <span className="grid size-9 place-items-center rounded-xl bg-accent text-on-accent"><Code2 size={20}/></span>
+          <span className="grid size-9 place-items-center rounded-2xl bg-accent text-on-accent"><Code2 size={20}/></span>
           <span>Algo<span className="text-accent">Step</span></span>
         </button>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label={text('Interface language', 'Язык интерфейса', 'Интерфейс тілі')} value={locale} onChange={e => setLocale(+e.target.value)} className={`${btn} bg-surface`}>
             <option value={0}>English</option><option value={1}>Русский</option><option value={2}>Қазақша</option>
           </select>
-          <button className={btn} aria-current={route === 'programming' ? 'page' : undefined} onClick={() => { if (route !== 'programming') go('programming') }}>
+          {!workspace && <button className={btn} onClick={() => openPage('lessons')}>
             {text('Learning', 'Обучение', 'Оқу')}
-          </button>
-          <button className={btn} aria-current={route === 'compiler' ? 'page' : undefined} onClick={() => go('compiler')}>
-            {text('Compiler', 'Компилятор', 'Компилятор')}
-          </button>
-          <button className={btn} aria-current={route === 'mentor' ? 'page' : undefined} onClick={() => go('mentor')}>AI Mentor</button>
+          </button>}
           <button className={btn} aria-pressed={theme === 'dark'}
             aria-label={text('Toggle dark theme', 'Переключить тёмную тему', 'Қараңғы тақырыпты ауыстыру')} onClick={toggleTheme}>
             {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
           </button>
           {user ? <>
-            <button className={btn} onClick={() => go('cabinet')}>{text('Results', 'Результаты', 'Нәтижелер')}</button>
             <button className={btn} onClick={logout} disabled={logoutBusy}><LogOut size={16}/> {text('Sign out', 'Выйти', 'Шығу')}</button>
           </> : <>
             <button className={btn} onClick={() => go('login')}>{text('Sign in', 'Войти', 'Кіру')}</button>
@@ -127,30 +132,39 @@ export default function App() {
       </div>
     </header>
     {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-danger" role="alert">{apiError(sessionError, locale)}</p>}
-    {route === 'compiler' && <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-      <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor}/>
-    </Suspense>}
-    {(route === 'programming' || route === 'cabinet' || route === 'learn' || route === 'quiz' || route === 'problems' || route === 'visual' || route === 'progress') &&
-      <ProgrammingLocale.Provider value={locale}>
+    {workspace && <div className="work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
+      <nav className="work-rail" aria-label={text('Workspace sections', 'Разделы AlgoStep', 'AlgoStep бөлімдері')}>
+        {workspaceItems.map(([id, Icon, label]) => <button className={btn} key={id}
+          aria-current={workspace === id ? 'page' : undefined} onClick={() => openPage(id)}>
+          <Icon size={17}/>{label[locale]}
+        </button>)}
+      </nav>
+      <div className="min-w-0">
         <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-          <ProgrammingPage key={user?.id ?? 'guest'} userId={user?.id} locale={locale}
-            view={route === 'programming' ? undefined : route === 'cabinet' ? 'progress' : route}
-            onSection={search => go('programming', search)} onWorkshop={next => go(next)}
-            renderWorkshop={view => user
-              ? <Dashboard key={user.id} user={user} locale={locale} view={view} go={go} onMentor={openMentor} onLearning={() => go('programming')} dark={theme === 'dark'}/>
+          {workspace === 'compiler' ? <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor}/>
+            : workspace === 'mentor' ? user
+              ? <MentorChat locale={locale} context={mentorContext}/>
               : user === null
-                ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=' + encodeURIComponent(pathFor(view)))}/>
-                : <p role="status">{text('Loading account…', 'Загрузка аккаунта…', 'Тіркелгі жүктелуде…')}</p>}/>
+                ? <AccountForm key="mentor-gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=%2Fmentor')}/>
+                : <p role="status">{text('Loading account…', 'Загрузка аккаунта…', 'Тіркелгі жүктелуде…')}</p>
+            : <ProgrammingLocale.Provider value={locale}>
+                <ProgrammingPage key={user?.id ?? 'guest'} userId={user?.id} locale={locale} page={workspace}
+                  view={cabinetRoutes.find(item => item === route)}
+                  onSection={openPage}
+                  renderWorkshop={view => user
+                    ? <Dashboard key={user.id} user={user} locale={locale} view={view} go={go} onMentor={openMentor} onLearning={() => openPage('lessons')} dark={theme === 'dark'}/>
+                    : view === 'problems'
+                      ? <GuestChallenges dark={theme === 'dark'} locale={locale} onMentor={openMentor} onLogin={() => go('login', '?next=%2Fcabinet%2Fproblems')}/>
+                      : <div className="rounded-xl border border-line bg-surface p-4">
+                          <p className={muted}>{text('Sign in to access this activity and save your results.', 'Войди, чтобы открыть этот материал и сохранять результаты.', 'Материалды ашып, нәтижені сақтау үшін кір.')}</p>
+                          <button className={`${btn} mt-3`} onClick={() => go('login', '?next=' + encodeURIComponent(pathFor(view)))}>{text('Sign in', 'Войти', 'Кіру')}</button>
+                        </div>}/>
+              </ProgrammingLocale.Provider>}
         </Suspense>
-      </ProgrammingLocale.Provider>}
+      </div>
+    </div>}
     {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
-    {route === 'mentor' && (user
-      ? <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-          <MentorChat locale={locale} context={mentorContext}/>
-        </Suspense>
-      : user === null ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=' + encodeURIComponent(pathFor(route)))}/>
-      : <main className="mx-auto max-w-7xl px-5 py-12"><p role="status">{text('Loading your account…', 'Открываем личный кабинет…', 'Жеке кабинет ашылуда…')}</p></main>)}
     <footer className={`mx-auto max-w-7xl border-t border-line px-5 py-5 text-sm lg:px-10 ${muted}`}>
       AlgoStep · {text('Programming and algorithms', 'Программирование и алгоритмы', 'Бағдарламалау және алгоритмдер')}
     </footer>

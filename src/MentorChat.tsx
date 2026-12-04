@@ -49,7 +49,7 @@ export default function MentorChat({ locale, context }: { locale: number; contex
     }
   }
 
-  return <main className="site-shell mx-auto max-w-4xl space-y-5 px-5 py-8">
+  return <main className="min-w-0 space-y-5">
     <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight"><Bot className="text-accent"/> AI Mentor</h1>
     <p className={muted}>{text('Ask about an error, review a piece of code, or get a hint on an algorithm.', 'Спроси об ошибке, попроси разобрать код или получить подсказку по алгоритму.', 'Қате туралы сұра, кодты талдат немесе алгоритм бойынша кеңес ал.')}</p>
     <div className="space-y-3" role="log" aria-live="polite">

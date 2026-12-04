@@ -25,7 +25,7 @@ export default function Compiler({ locale, dark, onMentor }: {
   const label = text('Code editor', 'Редактор кода', 'Код редакторы')
   const loading = text('Loading editor…', 'Загрузка редактора…', 'Редактор жүктелуде…')
 
-  return <main className="site-shell mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-10">
+  return <main className="min-w-0 space-y-5">
     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{text('Compiler', 'Компилятор', 'Компилятор')}</h1>
     <p className={muted}>{text('Run Python, JavaScript, TypeScript and Lua in your browser. Start with the example or enter your own code and input.', 'Запускай Python, JavaScript, TypeScript и Lua прямо в браузере. Начни с примера или введи свой код и данные.', 'Python, JavaScript, TypeScript және Lua кодын браузерде іске қос. Мысалдан баста немесе өз кодың мен дерегіңді енгіз.')}</p>
     {language === 'typescript' && <p className={muted}>{text('TypeScript syntax is converted to JavaScript. The runner does not perform static type checking.', 'Синтаксис TypeScript преобразуется в JavaScript. Статическая проверка типов здесь не выполняется.', 'TypeScript синтаксисі JavaScript-ке түрленеді. Статикалық тип тексерісі орындалмайды.')}</p>}

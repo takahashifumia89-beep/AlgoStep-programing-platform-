@@ -1,19 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  ChartNoAxesColumn,
-  CircleCheck,
-  ClipboardCheck,
-  Code2,
-  ExternalLink,
-  GitCompareArrows,
-  Play,
-} from "lucide-react";
+import { ArrowRight, ExternalLink, Play } from "lucide-react";
 import { apiError } from "../accountApi";
 import { useCourseProgress } from "./useCourseProgress";
 import type { CabinetRoute } from "../routes";
-import { btn, readLocal, writeLocal } from "../ui";
+import { workspaceItems, type CoursePage } from "../workspaceNavigation";
+import { field, readLocal, writeLocal } from "../ui";
 import { L, useLocale } from "./locale";
 import AlgorithmLab from "./AlgorithmLab";
 import { questions, skills, trackNotes, tracks, units } from "./course";
@@ -22,79 +13,53 @@ import { exercises } from "./practice";
 import "./programming.css";
 
 type Progress = ReturnType<typeof useCourseProgress>["progress"];
-const tabs = [
-  ["lessons", BookOpen, L("Уроки", "Lessons", "Сабақтар")],
-  ["test", ClipboardCheck, L("Диагностика", "Diagnostic", "Диагностика")],
-  ["practice", Code2, L("Практика", "Practice", "Тәжірибе")],
-  ["lab", GitCompareArrows, L("Алгоритмы", "Algorithms", "Алгоритмдер")],
-  [
-    "skills",
-    ChartNoAxesColumn,
-    L("Результаты", "Results", "Нәтижелер"),
-  ],
-] as const;
-type Tab = (typeof tabs)[number][0];
-function currentTab(): Tab {
-  const tab = new URLSearchParams(location.search).get("section");
-  return tabs.find(([id]) => id === tab)?.[0] ?? "lessons";
-}
-
-export default function ProgrammingPage({ userId, locale, view, onSection, onWorkshop, renderWorkshop }: {
-  userId?: string; locale: number; view?: CabinetRoute;
-  onSection: (search: string) => void; onWorkshop: (route: CabinetRoute) => void;
+export default function ProgrammingPage({ userId, locale, page, view, onSection, renderWorkshop }: {
+  userId?: string; locale: number; page: CoursePage; view?: CabinetRoute;
+  onSection: (page: CoursePage) => void;
   renderWorkshop: (route: CabinetRoute) => ReactNode;
 }) {
   const { t } = useLocale();
-  const [activeTab, setTab] = useState<Tab>(currentTab);
-  const activeView: Partial<Record<CabinetRoute, Tab>> = { learn: "lessons", quiz: "test", problems: "practice", visual: "lab", progress: "skills", cabinet: "skills" };
-  const tab = view ? activeView[view] ?? activeTab : activeTab;
   const { progress, record, ready, error, retry, importGuest, saving } = useCourseProgress(userId);
+  const heading = workspaceItems.find(([id]) => id === page)?.[2][locale];
   const sections = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const sync = () => setTab(currentTab());
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
-  const navigate = (next: Tab) => {
-    onSection(next === "lessons" ? "" : "?section=" + next);
-    setTab(next);
+  const navigate = (next: CoursePage) => {
+    onSection(next);
     sections.current?.focus({ preventScroll: true });
   };
+
+  const details = (route: CabinetRoute, title: string, children: ReactNode) =>
+    <details key={route} className="algo-card" open={(route !== "problems" && view === route) || undefined}>
+      <summary className="cursor-pointer font-semibold">{title}</summary>
+      <div className="mt-4">{children}</div>
+    </details>;
+
   return (
-    <main className="algo-page work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
-      <nav className="work-rail" aria-label={t(L("Разделы курса", "Course sections", "Курс бөлімдері"))}>
-        {tabs.map(([id, Icon, label]) => (
-          <button className={btn} key={id} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}>
-            <Icon size={17} />{t(label)}
-          </button>
-        ))}
-      </nav>
-      <section ref={sections} tabIndex={-1} className="algo-content algo-stack">
-        <div>
-          <p className="algo-subtle text-sm">{t(L("Открытый курс", "Open course", "Ашық курс"))}</p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t(tabs.find(([id]) => id === tab)![2])}</h1>
-        </div>
-        {!!error && <p role="alert" className="text-danger">{apiError(error, locale)} <button onClick={retry}>{t(L("Повторить", "Retry", "Қайталау"))}</button></p>}
-        {userId && (!ready || saving) && !error && <p role="status" className="algo-subtle">{t(L("Синхронизация с аккаунтом…", "Syncing with your account…", "Тіркелгімен синхрондалуда…"))}</p>}
-        {tab !== "skills" && <div className="algo-row">
-          <button aria-pressed={!view} onClick={() => navigate(tab)}>{t(L("По языкам", "Language tracks", "Тілдер бойынша"))}</button>
-          <button aria-pressed={!!view} onClick={() => {
-            const target = { lessons: "learn", test: "quiz", practice: "problems", lab: "visual" } as const;
-            onWorkshop(target[tab]);
-          }}>{t(L("Алгоритмический трек", "Algorithms track", "Алгоритмдер бағыты"))}</button>
-        </div>}
-        {tab === "skills" && <>
-          {ready && <SkillMap progress={progress} signedIn={!!userId}/>}
-          {importGuest && <button onClick={importGuest}>{t(L("Перенести гостевой прогресс в аккаунт", "Import guest progress into this account", "Қонақ прогресін тіркелгіге көшіру"))}</button>}
-          {userId && renderWorkshop("progress")}
-        </>}
-        {view && tab !== "skills" && renderWorkshop(view)}
-        {!view && tab === "lessons" && <Lessons progress={progress.lessons}
-          onComplete={value => record({ kind: "lesson", value })} onPractise={() => navigate("practice")}/>}
-        {!view && tab === "test" && <Diagnostic onComplete={value => record({ kind: "assessment", value })} onResults={() => navigate("skills")}/>}
-        {!view && tab === "practice" && <Practice onComplete={value => record({ kind: "practice", value })}/>}
-        {!view && tab === "lab" && <AlgorithmLab />}
-      </section>
+    <main ref={sections} tabIndex={-1} className="algo-page algo-content algo-stack">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
+      {!!error && <p role="alert" className="text-danger">{apiError(error, locale)} <button onClick={retry}>{t(L("Повторить", "Retry", "Қайталау"))}</button></p>}
+      {userId && (!ready || saving) && !error && <p role="status" className="algo-subtle">{t(L("Синхронизация с аккаунтом…", "Syncing with your account…", "Тіркелгімен синхрондалуда…"))}</p>}
+      {page === "skills" && <>
+        {ready && <SkillMap progress={progress} signedIn={!!userId}/>}
+        {importGuest && <button onClick={importGuest}>{t(L("Перенести гостевой прогресс в аккаунт", "Import guest progress into this account", "Қонақ прогресін тіркелгіге көшіру"))}</button>}
+        {userId && renderWorkshop("progress")}
+      </>}
+      {page === "lessons" && <>
+        <Lessons progress={progress.lessons} onComplete={value => record({ kind: "lesson", value })} onPractise={() => navigate("practice")}/>
+        {details("learn", t(L("Теория алгоритмов", "Algorithm theory", "Алгоритм теориясы")), renderWorkshop("learn"))}
+      </>}
+      {page === "test" && <>
+        <Diagnostic onComplete={value => record({ kind: "assessment", value })} onResults={() => navigate("skills")}/>
+        {details("quiz", t(L("Тест по алгоритмам", "Algorithm exam", "Алгоритм тесті")), renderWorkshop("quiz"))}
+      </>}
+      {page === "practice" && <>
+        {renderWorkshop("problems")}
+        {details("problems", t(L("Дополнительные упражнения JavaScript", "Extra JavaScript exercises", "Қосымша JavaScript жаттығулары")),
+          <Practice onComplete={value => record({ kind: "practice", value })}/>)}
+      </>}
+      {page === "lab" && <>
+        <AlgorithmLab />
+        {details("visual", t(L("Визуализация графов и обходов", "Graph visualization and traversal", "Графтарды және аралауды визуалдау")), renderWorkshop("visual"))}
+      </>}
     </main>
   );
 }
@@ -137,43 +102,20 @@ function Lessons({
           ),
         )}
       </p>
-      <div
-        className="algo-row"
-        aria-label={t(
-          L(
-            "Языки программирования",
-            "Programming languages",
-            "Бағдарламалау тілдері",
-          ),
-        )}
-      >
-        {tracks.map((item, i) => (
-          <button
-            aria-pressed={track === i}
-            onClick={() => {
-              selectTrack(i);
-              selectUnit(0);
-            }}
-            key={item.name}
-          >
-            {item.name}
-          </button>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-semibold">{t(L("Язык", "Language", "Тіл"))}
+          <select className={field} value={track} onChange={event => { selectTrack(Number(event.target.value)); selectUnit(0); }}>
+            {tracks.map((item, index) => <option key={item.name} value={index}>{item.name}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1.5 text-sm font-semibold">{t(L("Тема урока", "Lesson topic", "Сабақ тақырыбы"))}
+          <select className={field} value={unit} onChange={event => selectUnit(Number(event.target.value))}>
+            {units.map((item, index) => <option key={index} value={index}>
+              {t(item.name)}{progress.includes(`${track}:${index}`) ? " ✓" : ""}
+            </option>)}
+          </select>
+        </label>
       </div>
-      <div className="algo-lesson">
-        <div className="algo-unit-list">
-          {units.map((item, i) => (
-            <button
-              key={i}
-              aria-pressed={unit === i}
-              onClick={() => selectUnit(i)}
-            >
-              <span className="algo-index">0{i + 1}</span>
-              {t(item.name)}
-              {progress.includes(`${track}:${i}`) && <CircleCheck size={17} />}
-            </button>
-          ))}
-        </div>
         <article className="algo-card algo-stack">
           <h3>
             {current.name} · {t(lesson.name)}
@@ -231,7 +173,6 @@ function Lessons({
             </a>
           </div>
         </article>
-      </div>
     </div>
   );
 }
