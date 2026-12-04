@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -10,31 +10,27 @@ import {
   GitCompareArrows,
   Play,
 } from "lucide-react";
+import { apiError } from "../accountApi";
+import { useCourseProgress } from "./useCourseProgress";
 import type { CabinetRoute } from "../routes";
 import { btn, readLocal, writeLocal } from "../ui";
 import { L, useLocale } from "./locale";
 import AlgorithmLab from "./AlgorithmLab";
 import { questions, skills, trackNotes, tracks, units } from "./course";
+import { lessonDetails } from "./lessonDetails";
 import { exercises } from "./practice";
 import "./programming.css";
 
-const storageKey = "cs-algostep-progress-v1";
-type Progress = {
-  lessons: string[];
-  assessment: number[] | null;
-  practice: number[];
-};
-const empty: Progress = { lessons: [], assessment: null, practice: [] };
+type Progress = ReturnType<typeof useCourseProgress>["progress"];
 const tabs = [
   ["lessons", BookOpen, L("Уроки", "Lessons", "Сабақтар")],
   ["test", ClipboardCheck, L("Диагностика", "Diagnostic", "Диагностика")],
   ["practice", Code2, L("Практика", "Practice", "Тәжірибе")],
-  ["workshop", BookOpen, L("Практикум по алгоритмам", "Algorithm workshop", "Алгоритмдер тәжірибесі")],
   ["lab", GitCompareArrows, L("Алгоритмы", "Algorithms", "Алгоритмдер")],
   [
     "skills",
     ChartNoAxesColumn,
-    L("Карта навыков", "Skill map", "Дағдылар картасы"),
+    L("Результаты", "Results", "Нәтижелер"),
   ],
 ] as const;
 type Tab = (typeof tabs)[number][0];
@@ -43,83 +39,27 @@ function currentTab(): Tab {
   return tabs.find(([id]) => id === tab)?.[0] ?? "lessons";
 }
 
-function load(): Progress {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-    if (!saved) return empty;
-    return {
-      lessons: Array.isArray(saved.lessons)
-        ? [
-            ...new Set<string>(
-              saved.lessons.filter(
-                (key: unknown) =>
-                  typeof key === "string" && /^[0-6]:[0-2]$/.test(key),
-              ),
-            ),
-          ]
-        : [],
-      practice: Array.isArray(saved.practice)
-        ? [
-            ...new Set<number>(
-              saved.practice.filter(
-                (n: unknown) => n === 0 || n === 1 || n === 2,
-              ),
-            ),
-          ]
-        : [],
-      assessment:
-        Array.isArray(saved.assessment) &&
-        saved.assessment.length === 3 &&
-        saved.assessment.every(
-          (n: unknown) =>
-            typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 3,
-        )
-          ? saved.assessment
-          : null,
-    };
-  } catch {
-    return empty;
-  }
-}
-
-export default function ProgrammingPage({ onWorkshop }: { onWorkshop: (route: CabinetRoute) => void }) {
+export default function ProgrammingPage({ userId, locale, view, onSection, onWorkshop, renderWorkshop }: {
+  userId?: string; locale: number; view?: CabinetRoute;
+  onSection: (search: string) => void; onWorkshop: (route: CabinetRoute) => void;
+  renderWorkshop: (route: CabinetRoute) => ReactNode;
+}) {
   const { t } = useLocale();
-  const [tab, setTab] = useState<Tab>(currentTab);
-  const [progress, setProgress] = useState(load);
+  const [activeTab, setTab] = useState<Tab>(currentTab);
+  const activeView: Partial<Record<CabinetRoute, Tab>> = { learn: "lessons", quiz: "test", problems: "practice", visual: "lab", progress: "skills", cabinet: "skills" };
+  const tab = view ? activeView[view] ?? activeTab : activeTab;
+  const { progress, record, ready, error, retry, importGuest, saving } = useCourseProgress(userId);
   const sections = useRef<HTMLElement>(null);
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(progress));
-    } catch {
-      /* Storage may be unavailable. */
-    }
-  }, [progress]);
   useEffect(() => {
     const sync = () => setTab(currentTab());
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
   const navigate = (next: Tab) => {
-    if (next !== currentTab()) {
-      const url = new URL(location.href);
-      if (next === "lessons") url.searchParams.delete("section");
-      else url.searchParams.set("section", next);
-      history.pushState(null, "", url);
-    }
+    onSection(next === "lessons" ? "" : "?section=" + next);
     setTab(next);
     sections.current?.focus({ preventScroll: true });
   };
-  const complete = (key: string) =>
-    setProgress((p) =>
-      p.lessons.includes(key) ? p : { ...p, lessons: [...p.lessons, key] },
-    );
-  const practice = (index: number) =>
-    setProgress((p) =>
-      p.practice.includes(index)
-        ? p
-        : { ...p, practice: [...p.practice, index] },
-    );
-
   return (
     <main className="algo-page work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
       <nav className="work-rail" aria-label={t(L("Разделы курса", "Course sections", "Курс бөлімдері"))}>
@@ -134,33 +74,26 @@ export default function ProgrammingPage({ onWorkshop }: { onWorkshop: (route: Ca
           <p className="algo-subtle text-sm">{t(L("Открытый курс", "Open course", "Ашық курс"))}</p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t(tabs.find(([id]) => id === tab)![2])}</h1>
         </div>
-        {tab === "lessons" && (
-          <Lessons
-            progress={progress.lessons}
-            onComplete={complete}
-            onPractise={() => navigate("practice")}
-          />
-        )}
-        {tab === "test" && (
-          <Diagnostic
-            onComplete={(assessment) =>
-              setProgress((p) => ({ ...p, assessment }))
-            }
-            onResults={() => navigate("skills")}
-          />
-        )}
-        {tab === "practice" && <Practice onComplete={practice} />}
-        {tab === "lab" && <AlgorithmLab />}
-        {tab === "workshop" && <div className="algo-card algo-stack">
-          <p>{t(L("Пройди теорию алгоритмов, реши задачи и проверь знания. Результаты практикума сохраняются в аккаунте.", "Study algorithm theory, solve problems, and test your knowledge. Workshop results are saved to your account.", "Алгоритм теориясын оқып, есептерді шеш және біліміңді тексер. Тәжірибе нәтижелері тіркелгіде сақталады."))}</p>
-          <div className="algo-row">
-            <button onClick={() => onWorkshop("learn")}>{t(L("Теория алгоритмов", "Algorithm theory", "Алгоритм теориясы"))}</button>
-            <button onClick={() => onWorkshop("problems")}>{t(L("22 задачи", "22 challenges", "22 есеп"))}</button>
-            <button onClick={() => onWorkshop("quiz")}>{t(L("Тест по алгоритмам", "Algorithm exam", "Алгоритм тесті"))}</button>
-            <button onClick={() => onWorkshop("visual")}>{t(L("Графы и обход", "Graphs and traversal", "Графтар мен аралау"))}</button>
-          </div>
+        {!!error && <p role="alert" className="text-danger">{apiError(error, locale)} <button onClick={retry}>{t(L("Повторить", "Retry", "Қайталау"))}</button></p>}
+        {userId && (!ready || saving) && !error && <p role="status" className="algo-subtle">{t(L("Синхронизация с аккаунтом…", "Syncing with your account…", "Тіркелгімен синхрондалуда…"))}</p>}
+        {tab !== "skills" && <div className="algo-row">
+          <button aria-pressed={!view} onClick={() => navigate(tab)}>{t(L("По языкам", "Language tracks", "Тілдер бойынша"))}</button>
+          <button aria-pressed={!!view} onClick={() => {
+            const target = { lessons: "learn", test: "quiz", practice: "problems", lab: "visual" } as const;
+            onWorkshop(target[tab]);
+          }}>{t(L("Алгоритмический трек", "Algorithms track", "Алгоритмдер бағыты"))}</button>
         </div>}
-        {tab === "skills" && <SkillMap progress={progress} />}
+        {tab === "skills" && <>
+          {ready && <SkillMap progress={progress} signedIn={!!userId}/>}
+          {importGuest && <button onClick={importGuest}>{t(L("Перенести гостевой прогресс в аккаунт", "Import guest progress into this account", "Қонақ прогресін тіркелгіге көшіру"))}</button>}
+          {userId && renderWorkshop("progress")}
+        </>}
+        {view && tab !== "skills" && renderWorkshop(view)}
+        {!view && tab === "lessons" && <Lessons progress={progress.lessons}
+          onComplete={value => record({ kind: "lesson", value })} onPractise={() => navigate("practice")}/>}
+        {!view && tab === "test" && <Diagnostic onComplete={value => record({ kind: "assessment", value })} onResults={() => navigate("skills")}/>}
+        {!view && tab === "practice" && <Practice onComplete={value => record({ kind: "practice", value })}/>}
+        {!view && tab === "lab" && <AlgorithmLab />}
       </section>
     </main>
   );
@@ -250,6 +183,15 @@ function Lessons({
             <code>{current.code[unit]}</code>
           </pre>
           <p className="algo-subtle">{t(trackNotes[track][unit])}</p>
+        <section className="algo-stack">
+          <h4 className="font-semibold">{t(L("Разбор по шагам", "Step-by-step walkthrough", "Қадамдық талдау"))}</h4>
+          <ol className="list-decimal space-y-2 pl-5">{lessonDetails[unit].steps.map((step, index) => <li key={index}>{t(step)}</li>)}</ol>
+          <div className="algo-callout"><strong>{t(L("Типичная ошибка", "Common mistake", "Жиі қате"))}</strong><p>{t(lessonDetails[unit].trap)}</p></div>
+          <details className="rounded-lg border border-line p-3">
+            <summary className="cursor-pointer font-semibold">{t(L("Ответ для самопроверки", "Self-check answer", "Өзін тексеру жауабы"))}</summary>
+            <p className="mt-2">{t(lessonDetails[unit].expected)}</p>
+          </details>
+        </section>
           <div className="algo-callout">
             <strong>
               {t(L("Попробуй сам", "Try it yourself", "Өзің байқап көр"))}
@@ -606,19 +548,20 @@ function Practice({ onComplete }: { onComplete: (index: number) => void }) {
   );
 }
 
-function SkillMap({ progress }: { progress: Progress }) {
+function SkillMap({ progress, signedIn }: { progress: Progress; signedIn: boolean }) {
   const { t } = useLocale();
   return (
     <div className="algo-stack">
       <p className="algo-subtle">
         {t(
           L(
-            "60% оценки даёт последняя диагностика, 40% — задача, прошедшая все проверки по навыку. Чтение уроков учитывается отдельно. Прогресс хранится в этом браузере.",
-            "The latest diagnostic contributes 60%. The practical exercise contributes 40% once it passes every check. Reading progress is separate. Your progress stays in this browser.",
-            "Соңғы диагностика 60% береді, ал барлық тексеруден өткен тапсырма 40% береді. Оқу бөлек есептеледі. Прогресс осы браузерде сақталады.",
+            "60% оценки даёт последняя диагностика, 40% — задача, прошедшая все проверки по навыку. Чтение уроков учитывается отдельно.",
+            "The latest diagnostic contributes 60%. The practical exercise contributes 40% once it passes every check. Reading progress is separate.",
+            "Соңғы диагностика 60% береді, ал барлық тексеруден өткен тапсырма 40% береді. Оқу бөлек есептеледі.",
           ),
         )}
       </p>
+      <p className="algo-subtle">{signedIn ? t(L("Прогресс курса сохраняется в аккаунте.", "Course progress is saved to your account.", "Курс прогресі тіркелгіде сақталады.")) : t(L("Гостевой прогресс хранится в этом браузере.", "Guest progress stays in this browser.", "Қонақ прогресі осы браузерде сақталады."))}</p>
       <div className="algo-grid three">
         {skills.map((skill, index) => {
           const assessment = progress.assessment?.[index];

@@ -1,7 +1,7 @@
 import skulpt from 'skulpt/dist/skulpt.min.js?url'
 import pythonLibrary from 'skulpt/dist/skulpt-stdlib.js?url'
 
-export type RunnableLanguage = 'python' | 'javascript'
+export type RunnableLanguage = 'python' | 'javascript' | 'typescript' | 'lua'
 export type RunResult = {
   status: 'ok' | 'error' | 'timeout' | 'limit' | 'unavailable'
   output: string
@@ -19,11 +19,13 @@ export function runCode(language: RunnableLanguage, source: string, input: strin
     const cancel = () => finish({ status: 'unavailable', output: '' })
     const worker = language === 'python'
       ? new Worker(new URL('./python.worker.js', import.meta.url))
-      : new Worker(new URL('./javascript.worker.ts', import.meta.url), { type: 'module' })
+      : language === 'lua'
+        ? new Worker(new URL('./lua.worker.js', import.meta.url), { type: 'module' })
+        : new Worker(new URL('./javascript.worker.ts', import.meta.url), { type: 'module' })
     const timer = window.setTimeout(() => finish({ status: 'timeout', output: '' }), 5000)
     signal.addEventListener('abort', cancel, { once: true })
     worker.onmessage = event => finish(event.data)
     worker.onerror = () => finish({ status: 'unavailable', output: '' })
-    worker.postMessage({ source, input, skulpt, pythonLibrary })
+    worker.postMessage({ source, input, language, skulpt, pythonLibrary })
   })
 }

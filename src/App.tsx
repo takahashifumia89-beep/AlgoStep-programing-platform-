@@ -117,7 +117,7 @@ export default function App() {
             {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
           </button>
           {user ? <>
-            <button className={btn} onClick={() => go('cabinet')}>{text('Dashboard', 'Личный кабинет', 'Жеке кабинет')}</button>
+            <button className={btn} onClick={() => go('cabinet')}>{text('Results', 'Результаты', 'Нәтижелер')}</button>
             <button className={btn} onClick={logout} disabled={logoutBusy}><LogOut size={16}/> {text('Sign out', 'Выйти', 'Шығу')}</button>
           </> : <>
             <button className={btn} onClick={() => go('login')}>{text('Sign in', 'Войти', 'Кіру')}</button>
@@ -130,19 +130,25 @@ export default function App() {
     {route === 'compiler' && <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
       <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor}/>
     </Suspense>}
-    {route === 'programming' &&
+    {(route === 'programming' || route === 'cabinet' || route === 'learn' || route === 'quiz' || route === 'problems' || route === 'visual' || route === 'progress') &&
       <ProgrammingLocale.Provider value={locale}>
         <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-          <ProgrammingPage onWorkshop={next => go(next)}/>
+          <ProgrammingPage key={user?.id ?? 'guest'} userId={user?.id} locale={locale}
+            view={route === 'programming' ? undefined : route === 'cabinet' ? 'progress' : route}
+            onSection={search => go('programming', search)} onWorkshop={next => go(next)}
+            renderWorkshop={view => user
+              ? <Dashboard key={user.id} user={user} locale={locale} view={view} go={go} onMentor={openMentor} onLearning={() => go('programming')} dark={theme === 'dark'}/>
+              : user === null
+                ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=' + encodeURIComponent(pathFor(view)))}/>
+                : <p role="status">{text('Loading account…', 'Загрузка аккаунта…', 'Тіркелгі жүктелуде…')}</p>}/>
         </Suspense>
       </ProgrammingLocale.Provider>}
     {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
-    {!isPublic && (user ? route === 'mentor'
+    {route === 'mentor' && (user
       ? <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
           <MentorChat locale={locale} context={mentorContext}/>
         </Suspense>
-      : <Dashboard key={user.id} user={user} locale={locale} view={route} go={go} onMentor={openMentor} onLearning={() => go('programming', '?section=workshop')} dark={theme === 'dark'}/>
       : user === null ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=' + encodeURIComponent(pathFor(route)))}/>
       : <main className="mx-auto max-w-7xl px-5 py-12"><p role="status">{text('Loading your account…', 'Открываем личный кабинет…', 'Жеке кабинет ашылуда…')}</p></main>)}
     <footer className={`mx-auto max-w-7xl border-t border-line px-5 py-5 text-sm lg:px-10 ${muted}`}>

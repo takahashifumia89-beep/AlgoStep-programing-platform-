@@ -61,17 +61,11 @@ export default function Dashboard({ locale, user, view, go, dark, onLearning, on
     ['quiz', ClipboardCheck, text('Algorithm exam', 'Тест по алгоритмам', 'Алгоритм тесті'), text('Take a test across all ten topics.', 'Пройдите общий тест по десяти темам.', 'Он тақырып бойынша жалпы тест тапсырыңыз.')],
     ['problems', Code2, text('Problems', 'Задачи', 'Есептер'), text('Write code and check the sample output.', 'Пишите код и сверяйте вывод примеров.', 'Код жазып, мысал нәтижесін салыстырыңыз.')],
     ['visual', Network, text('Visualizer', 'Визуализатор', 'Визуализатор'), text('Step through sorting, search and graphs.', 'Разбирайте сортировку, поиск и графы по шагам.', 'Сұрыптау, іздеу және графтарды қадамдап көріңіз.')],
-    ['progress', ChartNoAxesColumn, text('Results', 'Результаты', 'Нәтижелер'), text('Review your completed work and test scores.', 'Посмотрите пройденные уроки и баллы тестов.', 'Өткен сабақтар мен тест ұпайларын қараңыз.')],
+    ['progress', ChartNoAxesColumn, text('Algorithm results', 'Результаты по алгоритмам', 'Алгоритмдер нәтижелері'), text('Review your completed work and test scores.', 'Посмотрите пройденные уроки и баллы тестов.', 'Өткен сабақтар мен тест ұпайларын қараңыз.')],
   ] as const
 
-  return <main className="work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
-    <nav aria-label={text('Dashboard sections', 'Разделы кабинета', 'Кабинет бөлімдері')} className="work-rail">
-      <button className={`${btn} ${view === 'cabinet' ? 'bg-selected' : ''}`} aria-current={view === 'cabinet' ? 'page' : undefined} onClick={() => go('cabinet')}>{text('Overview', 'Обзор', 'Шолу')}</button>
-      {view !== 'cabinet' && <button className={btn} onClick={onLearning}>{text('Back to learning', 'К обучению', 'Оқуға оралу')}</button>}
-      {pages.filter(([id]) => view !== 'cabinet' || id === 'progress').map(([id, Icon, label]) => <button className={`${btn} ${view === id ? 'bg-selected' : ''}`} key={id} aria-current={view === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={16}/>{label}</button>)}
-    </nav>
-    <div className="min-w-0 space-y-6">
-    <h1 className="text-3xl font-extrabold sm:text-4xl">{view === 'cabinet' ? text(`Welcome, ${user.username}`, `Привет, ${user.username}`, `Сәлем, ${user.username}`) : pages.find(page => page[0] === view)?.[2]}</h1>
+  return <div className="min-w-0 space-y-6">
+    <h2 className="text-xl font-bold">{view === 'cabinet' ? text(`Welcome, ${user.username}`, `Привет, ${user.username}`, `Сәлем, ${user.username}`) : pages.find(page => page[0] === view)?.[2]}</h2>
     {!!loadError && <p role="alert" className="flex flex-wrap items-center gap-3 text-danger">{apiError(loadError, locale)} <button className={btn} onClick={refresh}>{text('Retry', 'Повторить', 'Қайталау')}</button></p>}
     {view === 'cabinet' && <>
 
@@ -91,6 +85,5 @@ export default function Dashboard({ locale, user, view, go, dark, onLearning, on
     {view === 'progress' && (results
       ? <Progress {...results} locale={locale} onLearn={onLearning} onPractice={() => go('problems')}/>
       : !loadError && <p role="status" className={muted}>{text('Loading results…', 'Загрузка результатов…', 'Нәтижелер жүктелуде…')}</p>)}
-    </div>
-  </main>
+  </div>
 }

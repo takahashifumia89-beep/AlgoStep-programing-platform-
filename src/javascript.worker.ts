@@ -1,7 +1,17 @@
 import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten'
+import { transform } from 'sucrase'
 import type { RunResult } from './runCode'
 
-self.onmessage = async ({ data }: MessageEvent<{ source: string; input: string }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ source: string; input: string; language: string }>) => {
+  let source = data.source
+  if (data.language === 'typescript') {
+    try {
+      source = transform(source, { transforms: ['typescript'] }).code
+    } catch (error) {
+      self.postMessage({ status: 'error', output: '', detail: String(error).slice(0, 2500) })
+      return
+    }
+  }
   let output = ''
   let result: RunResult
   try {
@@ -38,7 +48,7 @@ self.onmessage = async ({ data }: MessageEvent<{ source: string; input: string }
         })();
         delete globalThis.__write;
       `, 'algostep.js')).dispose()
-      const evaluation = vm.evalCode(data.source, 'main.js')
+      const evaluation = vm.evalCode(source, data.language === 'typescript' ? 'main.ts' : 'main.js')
       if (evaluation.error) {
         const error = vm.dump(evaluation.error)
         evaluation.error.dispose()

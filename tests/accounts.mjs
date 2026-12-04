@@ -43,10 +43,21 @@ test('accounts isolate progress and preserve it after signing in again', async (
   const quiz = await request('quiz', { cookie, data: { answers: [1, 0, 2, 1, 1, 1, 0, 2, 0, 1] } })
   assert.deepEqual([quiz.body.score, quiz.body.total], [10, 10])
 
+  const saveCourse = (kind, value) => request('course-progress', { cookie, data: { kind, value } })
+  assert.equal((await saveCourse('lesson', 'invalid')).status, 400)
+  assert.deepEqual((await saveCourse('lesson', '1:2')).body.lessons, ['1:2'])
+  assert.deepEqual((await saveCourse('lesson', '1:2')).body.lessons, ['1:2'])
+  assert.deepEqual((await saveCourse('practice', 1)).body.practice, [1])
+  assert.deepEqual((await saveCourse('assessment', [1, 2, 3])).body.assessment, [1, 2, 3])
+  assert.deepEqual((await saveCourse('assessment', [2, 3, 1])).body.assessment, [2, 3, 1])
+
   const otherAccount = await request('register', { data: bob })
   assert.equal(otherAccount.status, 200)
   assert.deepEqual((await request('progress', { cookie: otherAccount.cookie.split(';')[0] })).body, {
     completed: [], checked: [], days: [], quizzes: [],
+  })
+  assert.deepEqual((await request('course-progress', { cookie: otherAccount.cookie.split(';')[0] })).body, {
+    lessons: [], practice: [], assessment: null,
   })
   assert.equal((await request('logout', { cookie, data: {} })).status, 200)
   assert.equal((await request('progress', { cookie })).status, 401)
@@ -57,4 +68,7 @@ test('accounts isolate progress and preserve it after signing in again', async (
   assert.deepEqual(saved.checked, [14])
   assert.equal(saved.days.length, 1)
   assert.equal(saved.quizzes[0].score, 10)
+  assert.deepEqual((await request('course-progress', { cookie: relogin.cookie.split(';')[0] })).body, {
+    lessons: ['1:2'], practice: [1], assessment: [2, 3, 1],
+  })
 })

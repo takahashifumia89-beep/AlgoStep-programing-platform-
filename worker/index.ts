@@ -1,4 +1,5 @@
 /// <reference types="@cloudflare/workers-types" />
+import { courseProgress, saveCourseProgress } from './courseProgress'
 import { mentor } from './mentor'
 import { authenticate, clearSession, sessionUser } from './auth'
 import { challenges } from '../src/challenges'
@@ -80,6 +81,11 @@ async function handle(request: Request, { DB, APP_ORIGIN, AI }: Env) {
   if (method === 'GET' && path === '/api/session') return json({ user })
   if (!user) return error('login_required', 401)
 
+  if (path === '/api/course-progress') {
+    if (!payload) return json(await courseProgress(DB, user.id))
+    const saved = await saveCourseProgress(DB, user.id, payload)
+    return saved ? json(saved) : error('invalid_fields', 400)
+  }
   if (payload && path === '/api/mentor') {
     const result = await mentor(DB, AI, user.id, payload)
     return result.status === 200 ? json({ reply: result.reply, topic: result.topic }) : error(result.error, result.status)

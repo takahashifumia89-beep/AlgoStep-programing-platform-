@@ -76,9 +76,11 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
         {expected === undefined ? text('Reset input', 'Сбросить ввод', 'Кірісті қалпына келтіру') : text('Use sample input', 'Ввод из примера', 'Мысал кірісін қолдану')}
       </button>
     </div>
-    <p className={`text-xs ${muted}`}>{language === 'javascript'
+    <p className={`text-xs ${muted}`}>{language === 'javascript' || language === 'typescript'
       ? text('Read input with readLine() or stdin. Print with console.log().', 'Ввод через readLine() или stdin. Вывод через console.log().', 'Кіріс үшін readLine() не stdin, шығыс үшін console.log() қолданыңыз.')
-      : text('Read input with input(). Print with print().', 'Ввод через input(). Вывод через print().', 'Кіріс үшін input(), шығыс үшін print() қолданыңыз.')}</p>
+      : language === 'lua'
+        ? text('Read input with readLine(). Print with print().', 'Ввод через readLine(). Вывод через print().', 'Кіріс үшін readLine(), шығыс үшін print() қолданыңыз.')
+        : text('Read input with input(). Print with print().', 'Ввод через input(). Вывод через print().', 'Кіріс үшін input(), шығыс үшін print() қолданыңыз.')}</p>
     {result && <div className="space-y-2 text-sm" role="status">
       <p className={result.status === 'ok' && result.match !== false ? 'text-positive' : 'text-caution'}>{status}</p>
       {result.output && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-surface p-2">{result.output}</pre>}

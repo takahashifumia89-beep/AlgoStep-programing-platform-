@@ -4,6 +4,8 @@
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'
 /assets/runner.worker-*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'
+/assets/lua.worker-*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'none'; worker-src 'none'
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
