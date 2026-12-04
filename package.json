@@ -14,10 +14,12 @@
     "deploy:cloud": "wrangler deploy && wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@monaco-editor/react": "^4.7.0",
     "lucide-react": "^1.87.0",
     "monaco-editor": "^0.58.0",
     "quickjs-emscripten": "0.32.0",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "skulpt": "1.2.0"

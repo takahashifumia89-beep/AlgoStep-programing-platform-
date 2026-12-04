@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
-import { Code2, LogOut } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Code2, LogOut, Moon, Sun } from 'lucide-react'
 import AccountForm from './AccountForm'
 import { api, apiError, type User } from './accountApi'
+import { ProgrammingLocale } from './programming/locale'
 import { tr } from './contentLocales'
 import Dashboard from './Dashboard'
 import Home from './Home'
 import { pathFor, routeFrom, type Route } from './routes'
 import { btn, muted, primary, readLocal, writeLocal } from './ui'
 
+const ProgrammingPage = lazy(() => import('./programming/ProgrammingPage'))
 const currentRoute = () => routeFrom(location.pathname, location.hash)
 
 export default function App() {
@@ -17,10 +19,16 @@ export default function App() {
   })
   const [route, setRoute] = useState<Route>(currentRoute)
   const [user, setUser] = useState<User | null | undefined>()
+  const [labTheme, setLabTheme] = useState(() => readLocal<string>('algostep-lab-theme', '') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+  const toggleLabTheme = () => {
+    const next = labTheme === 'dark' ? 'light' : 'dark'
+    setLabTheme(next)
+    writeLocal('algostep-lab-theme', next)
+  }
   const [sessionError, setSessionError] = useState<unknown>()
   const [logoutBusy, setLogoutBusy] = useState(false)
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
-  const isPublic = route === 'home' || route === 'login' || route === 'register'
+  const isPublic = route === 'home' || route === 'programming' || route === 'login' || route === 'register'
 
   useEffect(() => {
     const update = () => setRoute(currentRoute())
@@ -82,6 +90,13 @@ export default function App() {
           <select aria-label={text('Interface language', 'Язык интерфейса', 'Интерфейс тілі')} value={locale} onChange={e => setLocale(+e.target.value)} className={`${btn} bg-[#10162a]`}>
             <option value={0}>English</option><option value={1}>Русский</option><option value={2}>Қазақша</option>
           </select>
+          <button className={btn} aria-current={route === 'programming' ? 'page' : undefined} onClick={() => go('programming')}>
+            {text('Programming lab', 'Лаборатория', 'Зертхана')}
+          </button>
+          {route === 'programming' && <button className={btn} aria-pressed={labTheme === 'dark'}
+            aria-label={text('Toggle dark theme', 'Переключить тёмную тему', 'Қараңғы тақырыпты ауыстыру')} onClick={toggleLabTheme}>
+            {labTheme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
+          </button>}
           {user ? <>
             <button className={btn} onClick={() => go('cabinet')}>{text('Dashboard', 'Личный кабинет', 'Жеке кабинет')}</button>
             <button className={btn} onClick={logout} disabled={logoutBusy}><LogOut size={16}/> {text('Sign out', 'Выйти', 'Шығу')}</button>
@@ -93,6 +108,13 @@ export default function App() {
       </div>
     </header>
     {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-rose-300" role="alert">{apiError(sessionError, locale)}</p>}
+    {route === 'programming' && <div className={labTheme === 'dark' ? 'dark' : undefined}>
+      <ProgrammingLocale.Provider value={locale}>
+        <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
+          <ProgrammingPage/>
+        </Suspense>
+      </ProgrammingLocale.Provider>
+    </div>}
     {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go(user ? 'cabinet' : 'register')} onLogin={() => go('login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register')}/>}
     {!isPublic && (user ? <Dashboard key={user.id} user={user} locale={locale} view={route} go={go}/>
