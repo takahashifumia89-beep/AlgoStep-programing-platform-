@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
 import { BookOpen, ChevronRight, Code2, FlaskConical, Info, RotateCcw, Search, Terminal } from 'lucide-react'
 import type { MentorContext } from './mentorContext'
+import { challengeCases } from './challengeCases'
 import CodeRunner from './CodeRunner'
 import { matchesSampleOutput } from './sampleOutput'
 import { challenges, difficulties, editors } from './challenges'
@@ -59,7 +60,7 @@ export default function Workspace({ current, onSelect, lang, onLanguage, checked
           </div>
           <EditorBoundary fallback={fallback}><Suspense fallback={<p className="p-5 text-muted-ink">{text('Loading editor…','Загрузка редактора…','Редактор жүктелуде…')}</p>}><Monaco dark={dark} key={key} file={`file:///algostep/${current}/${file}`} language={syntax === 'c' ? 'cpp' : syntax} value={code} onChange={save} label={editorLabel} loading={text('Loading editor…','Загрузка редактора…','Редактор жүктелуде…')}/></Suspense></EditorBoundary>
           {syntax === 'python' || syntax === 'javascript'
-            ? <CodeRunner key={key} language={syntax} code={code} sample={p.input} expected={p.output} locale={locale} onMatch={output=>onCheck(current, output)} onMentor={result => onMentor({
+            ? <CodeRunner key={key} language={syntax} code={code} checks={challengeCases[current]} sample={p.input} expected={p.output} locale={locale} onMatch={output=>onCheck(current, output)} onMentor={result => onMentor({
                 code: code.slice(0, 4000),
                 failure: [lang, p.title, p.brief, result.status, result.detail, 'Expected sample: ' + p.output, 'Actual output: ' + result.output].filter(Boolean).join('\n').slice(0, 800),
               })}/>

@@ -18,7 +18,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
-      - run: node --experimental-strip-types --test tests/mentor.mjs
+      - run: node --experimental-strip-types --test tests/mentor.mjs tests/practice.mjs
       - name: Verify account and progress storage
         shell: bash
         run: |

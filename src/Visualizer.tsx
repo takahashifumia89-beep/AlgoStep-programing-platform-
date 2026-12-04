@@ -65,6 +65,7 @@ function Searching({locale}:{locale:number}) {
 }
 function Graph({locale}:{locale:number}) {
   const [start,setStart]=useState(0)
+  const [depth,setDepth]=useState(false)
   const [queue,setQueue]=useState([0])
   const [visited,setVisited]=useState<number[]>([])
   const reset=(s=start)=>{setQueue([s]);setVisited([])}
@@ -72,17 +73,19 @@ function Graph({locale}:{locale:number}) {
     const [current,...remaining]=queue
     const seen=[...visited,current]
     setVisited(seen)
-    setQueue([...remaining,...neighbors[current].filter(i=>!seen.includes(i)&&!remaining.includes(i))])
+    const nextNodes = neighbors[current].filter(i=>!seen.includes(i)&&!remaining.includes(i))
+    setQueue(depth ? [...nextNodes,...remaining] : [...remaining,...nextNodes])
   }
   const text=(en:string,ru:string,kk:string)=>tr(locale,en,ru,kk)
   return <section className={`${panel} space-y-5 p-5 sm:p-7`}>
-    <div><span className={lead}>{text('Graphs','Графы','Графтар')} / O(V + E)</span><h2 className="mt-1 text-2xl font-bold">{text('Breadth-first search','Поиск в ширину','Ені бойынша іздеу')}</h2><p className={muted}>{text('Visit the first node in the queue, then enqueue its unseen neighbors.','Посетите первую вершину из очереди и добавьте в неё ещё не встречавшихся соседей.','Кезектегі бірінші төбеге өтіп, әлі кездеспеген көршілерін кезекке қосыңыз.')}</p></div>
+    <div><span className={lead}>{text('Graphs','Графы','Графтар')} / O(V + E)</span><h2 className="mt-1 text-2xl font-bold">{depth ? text('Depth-first search','Поиск в глубину','Тереңдігі бойынша іздеу') : text('Breadth-first search','Поиск в ширину','Ені бойынша іздеу')}</h2><p className={muted}>{depth ? text('Take a vertex from the stack, visit it, then push its unseen neighbors.', 'Возьмите вершину из стека, отметьте её и добавьте в стек непосещённых соседей.', 'Стектен төбені алып, белгілеп, бармаған көршілерін стекке қосыңыз.') : text('Visit the first node in the queue, then enqueue its unseen neighbors.','Посетите первую вершину из очереди и добавьте в неё ещё не встречавшихся соседей.','Кезектегі бірінші төбеге өтіп, әлі кездеспеген көршілерін кезекке қосыңыз.')}</p></div>
+    <button className={btn} aria-pressed={depth} onClick={()=>{setDepth(!depth);reset()}}>{text('Use a stack (DFS)','Использовать стек (DFS)','Стекті қолдану (DFS)')}</button>
     <label className="flex items-center gap-3 text-sm">{text('Start node','Начальная вершина','Бастапқы төбе')} <select className={field} value={start} onChange={e=>{const n=+e.target.value;setStart(n);reset(n)}}>{points.map((_,i)=><option value={i} key={i}>{node(i)}</option>)}</select></label>
     <svg viewBox="0 0 470 220" role="img" aria-label={text('Traversal of a six-node graph','Обход графа из шести вершин','Алты төбелі графты аралау')} className="w-full max-w-xl rounded-xl bg-surface">
       {edges.map(([a,b])=><line key={`${a}:${b}`} x1={points[a][0]} y1={points[a][1]} x2={points[b][0]} y2={points[b][1]} stroke="#56688c" strokeWidth="2"/>)}
       {points.map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="20" fill={visited.includes(i)?'#157556':queue.includes(i)?'#7142c4':'#1d2a4b'} stroke="#8299c3"/><text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#f4f7ff" fontSize="14">{node(i)}</text></g>)}
     </svg>
-    <div role="status" className="flex flex-wrap gap-3 text-sm"><span className="rounded-xl bg-selected p-3">{text('Queue','Очередь','Кезек')}: {queue.map(node).join(' → ')||'—'}</span><span className="rounded-xl bg-selected p-3">{text('Visited','Посещены','Қаралды')}: {visited.map(node).join(' → ')||'—'}</span></div>
+    <div role="status" className="flex flex-wrap gap-3 text-sm"><span className="rounded-xl bg-selected p-3">{depth ? text('Stack','Стек','Стек') : text('Queue','Очередь','Кезек')}: {queue.map(node).join(' → ')||'—'}</span><span className="rounded-xl bg-selected p-3">{text('Visited','Посещены','Қаралды')}: {visited.map(node).join(' → ')||'—'}</span></div>
     <Controls finished={!queue.length} locale={locale} label={text('Visit next node','Посетить следующую вершину','Келесі төбеге өту')} next={next} reset={()=>reset()}/>
   </section>
 }

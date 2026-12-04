@@ -45,6 +45,17 @@ export default function ProgrammingPage({ userId, locale, page, view, onSection,
         {userId && renderWorkshop("progress")}
       </>}
       {page === "lessons" && <>
+        <section className="algo-card algo-stack">
+          <h2 className="font-semibold">{t(L("Маршрут по алгоритмам", "Algorithm roadmap", "Алгоритмдер жолы"))}</h2>
+          <ol className="grid gap-3 sm:grid-cols-4">
+            {([
+              ["/programming?section=practice&task=3", L("Найти максимум", "Find the maximum", "Максимумды табу")],
+              ["/programming?section=lab", L("Линейный и двоичный поиск", "Linear and binary search", "Сызықтық және екілік іздеу")],
+              ["/programming?section=lab&mode=sort&pair=advanced", L("Сортировки и быстрая сортировка", "Sorting and quicksort", "Сұрыптау және жылдам сұрыптау")],
+              ["/cabinet/visual", L("Обход графов и поиск пути", "Graph traversal and paths", "Графтарды аралау және жол іздеу")],
+            ] as const).map(([href, label], i) => <li key={href}><a className="block rounded-xl border border-line p-3 text-accent" href={href}>{i + 1}. {t(label)}</a></li>)}
+          </ol>
+        </section>
         <Lessons progress={progress.lessons} onComplete={value => record({ kind: "lesson", value })} onPractise={() => navigate("practice")}/>
         {details("learn", t(L("Теория алгоритмов", "Algorithm theory", "Алгоритм теориясы")), renderWorkshop("learn"))}
       </>}

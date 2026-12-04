@@ -9,7 +9,7 @@ export default function GuestChallenges({ locale, dark, onMentor, onLogin }: {
   locale: number; dark: boolean; onMentor: (context: MentorContext) => void; onLogin: () => void
 }) {
   const [problem, setProblem] = useState(() => {
-    const saved = readLocal('algostep-guest-problem', 0)
+    const saved = Number(new URLSearchParams(location.search).get('task') ?? readLocal('algostep-guest-problem', 0))
     return Number.isInteger(saved) && saved >= 0 && saved < challenges.length ? saved : 0
   })
   const [language, setLanguage] = useState(() => {

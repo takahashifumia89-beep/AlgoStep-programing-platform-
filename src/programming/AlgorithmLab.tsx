@@ -16,6 +16,8 @@ const names = {
   binary: L("Двоичный поиск", "Binary search", "Екілік іздеу"),
   bubble: L("Пузырьковая сортировка", "Bubble sort", "Көпіршікті сұрыптау"),
   insertion: L("Сортировка вставками", "Insertion sort", "Кірістіру сұрыптауы"),
+  selection: L("Сортировка выбором", "Selection sort", "Таңдау арқылы сұрыптау"),
+  quick: L("Быстрая сортировка", "Quicksort", "Жылдам сұрыптау"),
 };
 
 export default function AlgorithmLab() {
@@ -24,6 +26,9 @@ export default function AlgorithmLab() {
     new URLSearchParams(location.search).get("mode") === "sort" ? "sort" : "search");
   const [input, setInput] = useState(() => mode === "sort" ? sortExample : searchExample);
   const [target, setTarget] = useState("23");
+  const [alternate, setAlternate] = useState(() => new URLSearchParams(location.search).get("pair") === "advanced");
+  const [guess, setGuess] = useState<number[] | null>(null);
+  const [feedback, setFeedback] = useState("");
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(650);
@@ -47,22 +52,24 @@ export default function AlgorithmLab() {
   const sorted = values.every((value, i) => !i || value >= values[i - 1]);
   const active = valid && (mode === "sort" || sorted);
   const algorithms: [Algorithm, Algorithm] =
-    mode === "search" ? ["linear", "binary"] : ["bubble", "insertion"];
+    mode === "search" ? ["linear", "binary"] : alternate ? ["selection", "quick"] : ["bubble", "insertion"];
   const lanes = active
     ? algorithms.map((name) => trace(name, values, Number(target)))
     : [];
   const last = Math.max(0, ...lanes.map((lane) => lane.length - 1));
   useEffect(() => {
-    if (!playing || index >= last) return;
+    if (!playing || guess || index >= last) return;
     const timer = setTimeout(() => {
       setIndex(index + 1);
       if (index + 1 === last) setPlaying(false);
     }, speed);
     return () => clearTimeout(timer);
-  }, [playing, index, last, speed]);
+  }, [playing, guess, index, last, speed]);
   const reset = () => {
     setPlaying(false);
     setIndex(0);
+    setGuess(null);
+    setFeedback("");
   };
   const toggle = (next: typeof mode) => {
     setMode(next);
@@ -71,6 +78,22 @@ export default function AlgorithmLab() {
   };
 
   const largest = Math.max(1, ...values.filter(Number.isFinite).map(Math.abs));
+
+  const nextExchange = lanes[0]?.findIndex((step, i) => i > index && !!step.exchange) ?? -1;
+  function pick(cell: number) {
+    if (!guess || nextExchange < 0 || guess.includes(cell)) return;
+    const selected = [...guess, cell];
+    if (selected.length < 2) { setGuess(selected); return; }
+    const expected = lanes[0][nextExchange].exchange!;
+    if (expected.every(i => selected.includes(i))) {
+      setIndex(nextExchange);
+      setGuess(null);
+      setFeedback(t(L("Верно! Обмен выполнен.", "Correct! The swap is shown.", "Дұрыс! Алмасу көрсетілді.")));
+    } else {
+      setGuess([]);
+      setFeedback(t(L("Попробуй ещё. Посмотри на условие обмена.", "Try again. Inspect the swap condition.", "Қайта көр. Алмасу шартын қара.")));
+    }
+  }
 
   function lane(name: Algorithm, step: Step, total: number, done: boolean) {
     return (
@@ -81,7 +104,8 @@ export default function AlgorithmLab() {
             data-found={step.found === i} style={{ height: `${12 + 86 * Math.abs(value) / largest}%` }}/>)}
         </div>
         <div className="algo-cells" aria-label={step.values.join(", ")}>
-          {step.values.map((n, i) => (
+          {step.values.map((n, i) => guess && name === algorithms[0] ? <button key={i} aria-pressed={guess.includes(i)}
+            aria-label={String(n) + " · " + i} onClick={() => pick(i)}>{n}<small>{i}</small></button> : (
             <span
               key={i}
               className={
@@ -99,6 +123,13 @@ export default function AlgorithmLab() {
             </span>
           ))}
         </div>
+        <pre aria-label={t(L("Псевдокод", "Pseudocode", "Псевдокод"))}>
+          {(mode === "search"
+            ? ["index ← " + (name === "binary" ? "middle(low, high)" : "low"), "compare values[index] and target", "finish with index or −1"]
+            : [name === "quick" ? "choose a pivot and partition" : name === "selection" ? "find the minimum in the remaining range" : "compare neighboring values", "swap values[i] and values[j]", "finish when the array is ordered"]
+          ).map((line, i) => <code key={line} className={"block " + (i === (step.phase === "done" ? 2 : step.phase === "exchange" || mode === "search" && step.phase === "compare" ? 1 : 0) ? "bg-selected font-bold" : "")}>{line}</code>)}
+        </pre>
+        <p className="algo-subtle"><code>{step.range ? `low=${step.range[0]} · high=${step.range[1]}` : ""} {step.active.length ? " · " + step.active.map((value, i) => `${i === 0 ? "i" : "j"}=${value}`).join(" · ") : ""}</code></p>
         <p>
           {t(L("Сравнения", "Comparisons", "Салыстырулар"))}{" "}
           <strong>{step.comparisons}</strong>
@@ -165,6 +196,14 @@ export default function AlgorithmLab() {
               ),
             )}
       </p>
+      {mode === "sort" && <div className="algo-row">
+        <button aria-pressed={alternate} onClick={() => { setAlternate(!alternate); reset(); }}>{t(L("Выбором / быстрая", "Selection / quicksort", "Таңдау / жылдам сұрыптау"))}</button>
+        <button disabled={!active || nextExchange < 0} onClick={() => {
+          setPlaying(false); setGuess([]); setFeedback(t(L("Выбери два элемента в первом алгоритме.", "Select two elements in the first algorithm.", "Бірінші алгоритмнен екі элемент таңда.")));
+        }}>{t(L("Угадай следующий обмен", "Predict the next swap", "Келесі алмасуды болжа"))}</button>
+        {guess && <button onClick={() => setGuess(null)}>{t(L("Отмена", "Cancel", "Бас тарту"))}</button>}
+        {feedback && <span role="status">{feedback}</span>}
+      </div>}
       <div className="algo-inputs">
         <label>
           {t(
@@ -230,11 +269,11 @@ export default function AlgorithmLab() {
           <div className="algo-row">
             <label className="flex min-w-44 flex-1 items-center gap-3">
               {t(L("Шаг", "Step", "Қадам"))} {index}/{last}
-              <input type="range" min={0} max={last} value={index} className="w-full accent-accent"
+              <input type="range" disabled={!!guess} min={0} max={last} value={index} className="w-full accent-accent"
                 onChange={event => { setPlaying(false); setIndex(Number(event.target.value)); }}/>
             </label>
             <button
-              disabled={index === 0}
+              disabled={!!guess || index === 0}
               onClick={() => {
                 setPlaying(false);
                 setIndex(index - 1);
@@ -244,7 +283,7 @@ export default function AlgorithmLab() {
               {t(L("Назад", "Back", "Артқа"))}
             </button>
             <button
-              disabled={index === last}
+              disabled={!!guess || index === last}
               onClick={() => {
                 setPlaying(false);
                 setIndex(index + 1);

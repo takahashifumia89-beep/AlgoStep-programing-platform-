@@ -22,7 +22,7 @@ export default function Dashboard({ locale, user, view, go, dark, onLearning, on
     return langs.includes(value) ? value : 'Python'
   })
   const [problem, setProblem] = useState(() => {
-    const value = readLocal(key + 'problem', 0)
+    const value = Number(new URLSearchParams(location.search).get('task') ?? readLocal(key + 'problem', 0))
     return Number.isInteger(value) && value >= 0 && value < challenges.length ? value : 0
   })
   const [results, setResults] = useState<Results>()
