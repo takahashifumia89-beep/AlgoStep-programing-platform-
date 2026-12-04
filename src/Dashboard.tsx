@@ -1,3 +1,4 @@
+import type { MentorContext } from './mentorContext'
 import { useEffect, useState } from 'react'
 import { ArrowRight, BookOpen, ChartNoAxesColumn, ClipboardCheck, Code2, Network } from 'lucide-react'
 import { api, apiError, type Results, type User } from './accountApi'
@@ -11,8 +12,8 @@ import { btn, langs, muted, panel, primary, readLocal, writeLocal } from './ui'
 import Visualizer from './Visualizer'
 import Workspace from './Workspace'
 
-export default function Dashboard({ locale, user, view, go, dark }: {
-  locale: number; user: User; view: CabinetRoute; go: (route: CabinetRoute) => void; dark: boolean
+export default function Dashboard({ locale, user, view, go, dark, onLearning, onMentor }: {
+  locale: number; user: User; view: CabinetRoute; go: (route: CabinetRoute) => void; dark: boolean; onLearning: () => void; onMentor: (context: MentorContext) => void
 }) {
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
   const key = `algostep:${user.id}:`
@@ -56,8 +57,8 @@ export default function Dashboard({ locale, user, view, go, dark }: {
   }
 
   const pages = [
-    ['learn', BookOpen, text('Lessons', 'Уроки', 'Сабақтар'), text('Theory, examples and practice by topic.', 'Теория, примеры и упражнения по темам.', 'Тақырып бойынша теория, мысалдар мен жаттығулар.')],
-    ['quiz', ClipboardCheck, text('Tests', 'Тесты', 'Тесттер'), text('Take a test across all ten topics.', 'Пройдите общий тест по десяти темам.', 'Он тақырып бойынша жалпы тест тапсырыңыз.')],
+    ['learn', BookOpen, text('Algorithm theory', 'Теория алгоритмов', 'Алгоритм теориясы'), text('Theory, examples and practice by topic.', 'Теория, примеры и упражнения по темам.', 'Тақырып бойынша теория, мысалдар мен жаттығулар.')],
+    ['quiz', ClipboardCheck, text('Algorithm exam', 'Тест по алгоритмам', 'Алгоритм тесті'), text('Take a test across all ten topics.', 'Пройдите общий тест по десяти темам.', 'Он тақырып бойынша жалпы тест тапсырыңыз.')],
     ['problems', Code2, text('Problems', 'Задачи', 'Есептер'), text('Write code and check the sample output.', 'Пишите код и сверяйте вывод примеров.', 'Код жазып, мысал нәтижесін салыстырыңыз.')],
     ['visual', Network, text('Visualizer', 'Визуализатор', 'Визуализатор'), text('Step through sorting, search and graphs.', 'Разбирайте сортировку, поиск и графы по шагам.', 'Сұрыптау, іздеу және графтарды қадамдап көріңіз.')],
     ['progress', ChartNoAxesColumn, text('Results', 'Результаты', 'Нәтижелер'), text('Review your completed work and test scores.', 'Посмотрите пройденные уроки и баллы тестов.', 'Өткен сабақтар мен тест ұпайларын қараңыз.')],
@@ -66,31 +67,29 @@ export default function Dashboard({ locale, user, view, go, dark }: {
   return <main className="work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
     <nav aria-label={text('Dashboard sections', 'Разделы кабинета', 'Кабинет бөлімдері')} className="work-rail">
       <button className={`${btn} ${view === 'cabinet' ? 'bg-selected' : ''}`} aria-current={view === 'cabinet' ? 'page' : undefined} onClick={() => go('cabinet')}>{text('Overview', 'Обзор', 'Шолу')}</button>
-      {pages.map(([id, Icon, label]) => <button className={`${btn} ${view === id ? 'bg-selected' : ''}`} key={id} aria-current={view === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={16}/>{label}</button>)}
+      {view !== 'cabinet' && <button className={btn} onClick={onLearning}>{text('Back to learning', 'К обучению', 'Оқуға оралу')}</button>}
+      {pages.filter(([id]) => view !== 'cabinet' || id === 'progress').map(([id, Icon, label]) => <button className={`${btn} ${view === id ? 'bg-selected' : ''}`} key={id} aria-current={view === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={16}/>{label}</button>)}
     </nav>
     <div className="min-w-0 space-y-6">
     <h1 className="text-3xl font-extrabold sm:text-4xl">{view === 'cabinet' ? text(`Welcome, ${user.username}`, `Привет, ${user.username}`, `Сәлем, ${user.username}`) : pages.find(page => page[0] === view)?.[2]}</h1>
     {!!loadError && <p role="alert" className="flex flex-wrap items-center gap-3 text-danger">{apiError(loadError, locale)} <button className={btn} onClick={refresh}>{text('Retry', 'Повторить', 'Қайталау')}</button></p>}
     {view === 'cabinet' && <>
-      <p className={muted}>{text('The dashboard saves progress for the algorithm workshop. The seven-language course is in Course.', 'В кабинете сохраняются результаты практикума по алгоритмам. Уроки по семи языкам находятся в разделе «Курс».', 'Кабинетте алгоритмдер тәжірибесінің нәтижесі сақталады. Жеті тіл бойынша сабақтар «Курс» бөлімінде.')}</p>
+
       <div className={`${panel} flex flex-wrap items-center justify-between gap-4 p-5`}>
         <div><h2 className="text-lg font-semibold">{text('Your learning', 'Ваше обучение', 'Сіздің оқуыңыз')}</h2>
         <p className={`mt-1 ${muted}`}>{results ? text(`Lessons completed: ${results.completed.length} · Samples checked: ${results.checked.length}`, `Пройдено уроков: ${results.completed.length} · Сверено примеров: ${results.checked.length}`, `Өткен сабақтар: ${results.completed.length} · Салыстырылған мысалдар: ${results.checked.length}`) : text('Results load from your account.', 'Результаты загружаются из аккаунта.', 'Нәтижелер тіркелгіден жүктеледі.')}</p></div>
-        <button className={primary} onClick={() => go('learn')}>{text('Open lessons', 'Открыть уроки', 'Сабақтарды ашу')}<ArrowRight size={16}/></button>
+        <button className={primary} onClick={onLearning}>{text('Continue learning', 'Продолжить обучение', 'Оқуды жалғастыру')}<ArrowRight size={16}/></button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{pages.map(([id, Icon, label, description]) => <button className={`${panel} space-y-2 p-5 text-left hover:border-accent`} key={id} onClick={() => go(id)}>
-        <Icon size={22} className="text-accent"/><span className="block text-lg font-bold">{label}</span><span className={`block text-sm ${muted}`}>{description}</span>
-      </button>)}</div>
     </>}
     {view === 'learn' && <Lessons locale={locale} lang={lang} onLanguage={changeLanguage} done={results?.completed ?? []} onComplete={completeLesson} onResults={() => go('progress')} storageKey={key + 'topic'}/>}
     {view === 'quiz' && <CourseQuiz locale={locale} onResult={refresh}/>}
     {view === 'problems' && <>
       {!!saveError && <p className="text-danger" role="alert">{apiError(saveError, locale)}</p>}
-      <Workspace dark={dark} current={problem} onSelect={selectProblem} lang={lang} onLanguage={changeLanguage} checked={results?.checked ?? []} onCheck={checkSample} locale={locale} draftKey={key + 'drafts'}/>
+      <Workspace onMentor={onMentor} dark={dark} current={problem} onSelect={selectProblem} lang={lang} onLanguage={changeLanguage} checked={results?.checked ?? []} onCheck={checkSample} locale={locale} draftKey={key + 'drafts'}/>
     </>}
     {view === 'visual' && <Visualizer locale={locale}/>}
     {view === 'progress' && (results
-      ? <Progress {...results} locale={locale} onLearn={() => go('learn')} onPractice={() => go('problems')}/>
+      ? <Progress {...results} locale={locale} onLearn={onLearning} onPractice={() => go('problems')}/>
       : !loadError && <p role="status" className={muted}>{text('Loading results…', 'Загрузка результатов…', 'Нәтижелер жүктелуде…')}</p>)}
     </div>
   </main>

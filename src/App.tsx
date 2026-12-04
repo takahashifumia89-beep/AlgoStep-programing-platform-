@@ -2,13 +2,16 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Code2, LogOut, Moon, Sun } from 'lucide-react'
 import AccountForm from './AccountForm'
 import { api, apiError, type User } from './accountApi'
+import type { MentorContext } from './mentorContext'
 import { ProgrammingLocale } from './programming/locale'
 import { tr } from './contentLocales'
 import Dashboard from './Dashboard'
 import Home from './Home'
-import { cabinetRoutes, pathFor, routeFrom, type Route } from './routes'
+import { protectedRoutes, pathFor, routeFrom, type Route } from './routes'
 import { btn, muted, primary, readLocal, writeLocal } from './ui'
 
+const Compiler = lazy(() => import('./Compiler'))
+const MentorChat = lazy(() => import('./MentorChat'))
 const ProgrammingPage = lazy(() => import('./programming/ProgrammingPage'))
 const currentRoute = () => routeFrom(location.pathname, location.hash)
 
@@ -18,6 +21,7 @@ export default function App() {
     return [0, 1, 2].includes(value) ? value : 1
   })
   const [route, setRoute] = useState<Route>(currentRoute)
+  const [mentorContext, setMentorContext] = useState<MentorContext>()
   const [user, setUser] = useState<User | null | undefined>()
   const [theme, setTheme] = useState(() => readLocal<string>('algostep-theme', readLocal<string>('algostep-lab-theme', '')) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
   const toggleTheme = () => {
@@ -29,7 +33,7 @@ export default function App() {
   const [sessionError, setSessionError] = useState<unknown>()
   const [logoutBusy, setLogoutBusy] = useState(false)
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
-  const isPublic = route === 'home' || route === 'programming' || route === 'login' || route === 'register'
+  const isPublic = route === 'home' || route === 'compiler' || route === 'programming' || route === 'login' || route === 'register'
 
   useEffect(() => {
     const update = () => setRoute(currentRoute())
@@ -61,6 +65,11 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
+  function openMentor(context: MentorContext) {
+    setMentorContext(context)
+    go('mentor')
+  }
+
   async function logout() {
     if (logoutBusy) return
     setSessionError(undefined)
@@ -68,6 +77,7 @@ export default function App() {
     try {
       await api('logout', {})
       setUser(null)
+      setMentorContext(undefined)
       go('home')
     } catch (reason) {
       setSessionError(reason)
@@ -80,7 +90,7 @@ export default function App() {
     setSessionError(undefined)
     setUser(account)
     const next = new URLSearchParams(location.search).get('next')
-    const destination = cabinetRoutes.find(item => pathFor(item) === next)
+    const destination = protectedRoutes.find(item => pathFor(item) === next)
     go(destination ?? (isPublic ? 'cabinet' : route))
   }
 
@@ -96,8 +106,12 @@ export default function App() {
             <option value={0}>English</option><option value={1}>Русский</option><option value={2}>Қазақша</option>
           </select>
           <button className={btn} aria-current={route === 'programming' ? 'page' : undefined} onClick={() => { if (route !== 'programming') go('programming') }}>
-            {text('Course', 'Курс', 'Курс')}
+            {text('Learning', 'Обучение', 'Оқу')}
           </button>
+          <button className={btn} aria-current={route === 'compiler' ? 'page' : undefined} onClick={() => go('compiler')}>
+            {text('Compiler', 'Компилятор', 'Компилятор')}
+          </button>
+          <button className={btn} aria-current={route === 'mentor' ? 'page' : undefined} onClick={() => go('mentor')}>AI Mentor</button>
           <button className={btn} aria-pressed={theme === 'dark'}
             aria-label={text('Toggle dark theme', 'Переключить тёмную тему', 'Қараңғы тақырыпты ауыстыру')} onClick={toggleTheme}>
             {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
@@ -113,15 +127,22 @@ export default function App() {
       </div>
     </header>
     {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-danger" role="alert">{apiError(sessionError, locale)}</p>}
+    {route === 'compiler' && <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
+      <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor}/>
+    </Suspense>}
     {route === 'programming' &&
       <ProgrammingLocale.Provider value={locale}>
         <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-          <ProgrammingPage/>
+          <ProgrammingPage onWorkshop={next => go(next)}/>
         </Suspense>
       </ProgrammingLocale.Provider>}
     {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
-    {!isPublic && (user ? <Dashboard key={user.id} user={user} locale={locale} view={route} go={go} dark={theme === 'dark'}/>
+    {!isPublic && (user ? route === 'mentor'
+      ? <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
+          <MentorChat locale={locale} context={mentorContext}/>
+        </Suspense>
+      : <Dashboard key={user.id} user={user} locale={locale} view={route} go={go} onMentor={openMentor} onLearning={() => go('programming', '?section=workshop')} dark={theme === 'dark'}/>
       : user === null ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=' + encodeURIComponent(pathFor(route)))}/>
       : <main className="mx-auto max-w-7xl px-5 py-12"><p role="status">{text('Loading your account…', 'Открываем личный кабинет…', 'Жеке кабинет ашылуда…')}</p></main>)}
     <footer className={`mx-auto max-w-7xl border-t border-line px-5 py-5 text-sm lg:px-10 ${muted}`}>

@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
 import { BookOpen, ChevronRight, Code2, FlaskConical, Info, RotateCcw, Search, Terminal } from 'lucide-react'
+import type { MentorContext } from './mentorContext'
 import CodeRunner from './CodeRunner'
 import { matchesSampleOutput } from './sampleOutput'
 import { challenges, difficulties, editors } from './challenges'
@@ -14,8 +15,8 @@ class EditorBoundary extends Component<{children: ReactNode, fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-export default function Workspace({ current, onSelect, lang, onLanguage, checked, onCheck, locale, draftKey, dark }: {
-  current: number; onSelect: (id:number)=>void; lang: string; onLanguage: (lang:string)=>void; checked: number[]; onCheck: (id:number, output:string)=>void; locale: number; draftKey: string; dark: boolean
+export default function Workspace({ current, onSelect, lang, onLanguage, checked, onCheck, locale, draftKey, dark, onMentor }: {
+  current: number; onSelect: (id:number)=>void; lang: string; onLanguage: (lang:string)=>void; checked: number[]; onCheck: (id:number, output:string)=>void; locale: number; draftKey: string; dark: boolean; onMentor: (context: MentorContext) => void
 }) {
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState(-1)
@@ -58,7 +59,10 @@ export default function Workspace({ current, onSelect, lang, onLanguage, checked
           </div>
           <EditorBoundary fallback={fallback}><Suspense fallback={<p className="p-5 text-muted-ink">{text('Loading editor…','Загрузка редактора…','Редактор жүктелуде…')}</p>}><Monaco dark={dark} key={key} file={`file:///algostep/${current}/${file}`} language={syntax === 'c' ? 'cpp' : syntax} value={code} onChange={save} label={editorLabel} loading={text('Loading editor…','Загрузка редактора…','Редактор жүктелуде…')}/></Suspense></EditorBoundary>
           {syntax === 'python' || syntax === 'javascript'
-            ? <CodeRunner key={key} language={syntax} code={code} sample={p.input} expected={p.output} locale={locale} onMatch={output=>onCheck(current, output)}/>
+            ? <CodeRunner key={key} language={syntax} code={code} sample={p.input} expected={p.output} locale={locale} onMatch={output=>onCheck(current, output)} onMentor={result => onMentor({
+                code: code.slice(0, 4000),
+                failure: [lang, p.title, p.brief, result.status, result.detail, 'Expected sample: ' + p.output, 'Actual output: ' + result.output].filter(Boolean).join('\n').slice(0, 800),
+              })}/>
             : <p className="flex items-center gap-2 border-y border-line px-4 py-3 text-sm text-muted-ink">
                 <Info size={16} className="shrink-0"/> {text('Browser execution is available for Python and JavaScript. For this language, run locally and compare the output below.','В браузере запускаются Python и JavaScript. Этот язык можно запустить локально и сверить вывод ниже.','Браузерде Python мен JavaScript орындалады. Бұл тілді жергілікті іске қосып, нәтижені төменде салыстырыңыз.')}
               </p>}

@@ -18,11 +18,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - run: node --experimental-strip-types --test tests/mentor.mjs
       - name: Verify account and progress storage
         shell: bash
         run: |
           pnpm exec wrangler d1 migrations apply DB --local
-          pnpm exec wrangler dev --port 3002 > /tmp/algostep-worker.log 2>&1 &
+          pnpm exec wrangler dev --local --port 3002 > /tmp/algostep-worker.log 2>&1 &
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           for attempt in {1..30}; do

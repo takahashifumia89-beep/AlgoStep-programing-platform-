@@ -1,10 +1,11 @@
 /// <reference types="@cloudflare/workers-types" />
+import { mentor } from './mentor'
 import { authenticate, clearSession, sessionUser } from './auth'
 import { challenges } from '../src/challenges'
 import { langs, lessons, topics } from '../src/learning'
 import { matchesSampleOutput } from '../src/sampleOutput'
 
-type Env = { DB: D1Database; APP_ORIGIN?: string }
+type Env = { DB: D1Database; APP_ORIGIN?: string; AI?: Ai }
 type Payload = Record<string, unknown>
 const json = (value: unknown, status = 200, session?: string) => Response.json(value, {
   status,
@@ -59,7 +60,7 @@ async function progress(db: D1Database, user: string, offset: number) {
 const index = (value: unknown, length: number): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < length
 
-async function handle(request: Request, { DB, APP_ORIGIN }: Env) {
+async function handle(request: Request, { DB, APP_ORIGIN, AI }: Env) {
   const url = new URL(request.url)
   const path = url.pathname
   const method = request.method
@@ -79,6 +80,10 @@ async function handle(request: Request, { DB, APP_ORIGIN }: Env) {
   if (method === 'GET' && path === '/api/session') return json({ user })
   if (!user) return error('login_required', 401)
 
+  if (payload && path === '/api/mentor') {
+    const result = await mentor(DB, AI, user.id, payload)
+    return result.status === 200 ? json({ reply: result.reply, topic: result.topic }) : error(result.error, result.status)
+  }
   if (method === 'GET' && path === '/api/progress') {
     const requested = Number(url.searchParams.get('offset'))
     const offset = Number.isInteger(requested) && Math.abs(requested) <= 840 ? requested : 0

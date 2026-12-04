@@ -22,11 +22,13 @@ async function request(path, { data, cookie, originHeader = origin } = {}) {
 
 test('accounts isolate progress and preserve it after signing in again', async () => {
   assert.equal((await request('progress')).status, 401)
+  assert.equal((await request('mentor', { data: {} })).status, 401)
   assert.equal((await request('register', { data: alice, originHeader: 'https://example.com' })).status, 403)
   const registered = await request('register', { data: alice })
   assert.equal(registered.status, 200, JSON.stringify(registered.body))
   assert.match(registered.cookie, /HttpOnly; SameSite=Lax/)
   const cookie = registered.cookie.split(';')[0]
+  assert.equal((await request('mentor', { cookie, data: {} })).status, 400)
   assert.equal((await request('register', { data: alice })).status, 409)
   assert.equal((await request('login', { data: { ...alice, password: 'wrong-password' } })).status, 401)
   assert.equal((await request('session', { cookie })).body.user.username, alice.username)

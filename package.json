@@ -10,7 +10,7 @@
     "format": "oxfmt",
     "check": "tsc --noEmit && tsc -p worker",
     "deploy": "pnpm build && pnpm deploy:cloud",
-    "dev:cloud": "pnpm build && wrangler d1 migrations apply DB --local && wrangler dev",
+    "dev:cloud": "pnpm build && wrangler d1 migrations apply DB --local && wrangler dev --local",
     "deploy:cloud": "wrangler deploy && wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {

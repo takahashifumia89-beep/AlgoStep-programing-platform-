@@ -5,13 +5,14 @@ import { tr } from './contentLocales'
 import { runCode, type RunnableLanguage, type RunResult } from './runCode'
 import { btn, field, muted, primary } from './ui'
 
-export default function CodeRunner({ language, code, sample, expected, locale, onMatch }: {
+export default function CodeRunner({ language, code, sample, expected, locale, onMatch, onMentor }: {
   language: RunnableLanguage
   code: string
   sample: string
-  expected: string
+  expected?: string
   locale: number
-  onMatch: (output: string) => void
+  onMatch?: (output: string) => void
+  onMentor?: (result: RunResult & { match?: boolean }) => void
 }) {
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
   const [input, setInput] = useState(sample)
@@ -45,11 +46,11 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
     if (controller.signal.aborted) return
     active.current = null
     setRunning(false)
-    const match = execution.status === 'ok' && input.replace(/\r\n?/g, '\n').replace(/\n$/, '') === sample
+    const match = expected !== undefined && execution.status === 'ok' && input.replace(/\r\n?/g, '\n').replace(/\n$/, '') === sample
       ? matchesSampleOutput(execution.output, expected)
       : undefined
     setResult({ ...execution, match })
-    if (match) onMatch(execution.output)
+    if (match) onMatch?.(execution.output)
   }
 
   const status = result && {
@@ -72,7 +73,7 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
       </button>
       {running && <button type="button" className={btn} onClick={stop}><Square size={15} />{text('Stop', 'Остановить', 'Тоқтату')}</button>}
       <button type="button" className={btn} disabled={running || input === sample} onClick={() => { setInput(sample); setResult(undefined) }}>
-        {text('Use sample input', 'Ввод из примера', 'Мысал кірісін қолдану')}
+        {expected === undefined ? text('Reset input', 'Сбросить ввод', 'Кірісті қалпына келтіру') : text('Use sample input', 'Ввод из примера', 'Мысал кірісін қолдану')}
       </button>
     </div>
     <p className={`text-xs ${muted}`}>{language === 'javascript'
@@ -81,6 +82,9 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
     {result && <div className="space-y-2 text-sm" role="status">
       <p className={result.status === 'ok' && result.match !== false ? 'text-positive' : 'text-caution'}>{status}</p>
       {result.output && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-surface p-2">{result.output}</pre>}
+      {onMentor && <button type="button" className={btn} onClick={() => onMentor(result)}>
+        {text('Ask AI Mentor', 'Спросить AI Mentor', 'AI Mentor-дан сұрау')}
+      </button>}
       {result.detail && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">{result.detail}</pre>}
     </div>}
   </section>

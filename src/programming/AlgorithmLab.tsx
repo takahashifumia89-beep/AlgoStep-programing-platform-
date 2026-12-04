@@ -20,8 +20,9 @@ const names = {
 
 export default function AlgorithmLab() {
   const { t } = useLocale();
-  const [mode, setMode] = useState<"search" | "sort">("search");
-  const [input, setInput] = useState(searchExample);
+  const [mode, setMode] = useState<"search" | "sort">(() =>
+    new URLSearchParams(location.search).get("mode") === "sort" ? "sort" : "search");
+  const [input, setInput] = useState(() => mode === "sort" ? sortExample : searchExample);
   const [target, setTarget] = useState("23");
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);

@@ -10,6 +10,7 @@ import {
   GitCompareArrows,
   Play,
 } from "lucide-react";
+import type { CabinetRoute } from "../routes";
 import { btn, readLocal, writeLocal } from "../ui";
 import { L, useLocale } from "./locale";
 import AlgorithmLab from "./AlgorithmLab";
@@ -28,6 +29,7 @@ const tabs = [
   ["lessons", BookOpen, L("Уроки", "Lessons", "Сабақтар")],
   ["test", ClipboardCheck, L("Диагностика", "Diagnostic", "Диагностика")],
   ["practice", Code2, L("Практика", "Practice", "Тәжірибе")],
+  ["workshop", BookOpen, L("Практикум по алгоритмам", "Algorithm workshop", "Алгоритмдер тәжірибесі")],
   ["lab", GitCompareArrows, L("Алгоритмы", "Algorithms", "Алгоритмдер")],
   [
     "skills",
@@ -80,7 +82,7 @@ function load(): Progress {
   }
 }
 
-export default function ProgrammingPage() {
+export default function ProgrammingPage({ onWorkshop }: { onWorkshop: (route: CabinetRoute) => void }) {
   const { t } = useLocale();
   const [tab, setTab] = useState<Tab>(currentTab);
   const [progress, setProgress] = useState(load);
@@ -149,6 +151,15 @@ export default function ProgrammingPage() {
         )}
         {tab === "practice" && <Practice onComplete={practice} />}
         {tab === "lab" && <AlgorithmLab />}
+        {tab === "workshop" && <div className="algo-card algo-stack">
+          <p>{t(L("Пройди теорию алгоритмов, реши задачи и проверь знания. Результаты практикума сохраняются в аккаунте.", "Study algorithm theory, solve problems, and test your knowledge. Workshop results are saved to your account.", "Алгоритм теориясын оқып, есептерді шеш және біліміңді тексер. Тәжірибе нәтижелері тіркелгіде сақталады."))}</p>
+          <div className="algo-row">
+            <button onClick={() => onWorkshop("learn")}>{t(L("Теория алгоритмов", "Algorithm theory", "Алгоритм теориясы"))}</button>
+            <button onClick={() => onWorkshop("problems")}>{t(L("22 задачи", "22 challenges", "22 есеп"))}</button>
+            <button onClick={() => onWorkshop("quiz")}>{t(L("Тест по алгоритмам", "Algorithm exam", "Алгоритм тесті"))}</button>
+            <button onClick={() => onWorkshop("visual")}>{t(L("Графы и обход", "Graphs and traversal", "Графтар мен аралау"))}</button>
+          </div>
+        </div>}
         {tab === "skills" && <SkillMap progress={progress} />}
       </section>
     </main>
@@ -169,8 +180,16 @@ function Lessons({
 }) {
   const { t } = useLocale();
   const [track, selectTrack] = useState(() => validIndex(readLocal("algostep-track", 1), tracks.length, 1));
-  const [unit, selectUnit] = useState(() => validIndex(readLocal("algostep-unit", 0), units.length));
-  useEffect(() => { writeLocal("algostep-track", track); writeLocal("algostep-unit", unit); }, [track, unit]);
+  const [unit, selectUnit] = useState(() => validIndex(Number(new URLSearchParams(location.search).get("unit") ?? readLocal("algostep-unit", 0)), units.length));
+  useEffect(() => {
+    writeLocal("algostep-track", track);
+    writeLocal("algostep-unit", unit);
+    if (new URLSearchParams(location.search).has("unit")) {
+      const url = new URL(location.href);
+      url.searchParams.set("unit", String(unit));
+      history.replaceState(null, "", url);
+    }
+  }, [track, unit]);
   const current = tracks[track];
   const lesson = units[unit];
   const key = `${track}:${unit}`;
