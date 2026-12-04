@@ -10,6 +10,7 @@ import {
   GitCompareArrows,
   Play,
 } from "lucide-react";
+import { btn, readLocal, writeLocal } from "../ui";
 import { L, useLocale } from "./locale";
 import AlgorithmLab from "./AlgorithmLab";
 import { questions, skills, trackNotes, tracks, units } from "./course";
@@ -35,6 +36,10 @@ const tabs = [
   ],
 ] as const;
 type Tab = (typeof tabs)[number][0];
+function currentTab(): Tab {
+  const tab = new URLSearchParams(location.search).get("section");
+  return tabs.find(([id]) => id === tab)?.[0] ?? "lessons";
+}
 
 function load(): Progress {
   try {
@@ -77,7 +82,7 @@ function load(): Progress {
 
 export default function ProgrammingPage() {
   const { t } = useLocale();
-  const [tab, setTab] = useState<Tab>("lessons");
+  const [tab, setTab] = useState<Tab>(currentTab);
   const [progress, setProgress] = useState(load);
   const sections = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -87,9 +92,19 @@ export default function ProgrammingPage() {
       /* Storage may be unavailable. */
     }
   }, [progress]);
+  useEffect(() => {
+    const sync = () => setTab(currentTab());
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
   const navigate = (next: Tab) => {
+    if (next !== currentTab()) {
+      const url = new URL(location.href);
+      if (next === "lessons") url.searchParams.delete("section");
+      else url.searchParams.set("section", next);
+      history.pushState(null, "", url);
+    }
     setTab(next);
-    sections.current?.scrollIntoView({ block: "start" });
     sections.current?.focus({ preventScroll: true });
   };
   const complete = (key: string) =>
@@ -104,107 +119,19 @@ export default function ProgrammingPage() {
     );
 
   return (
-    <main className="algo-page">
-      <div className="algo-hero">
+    <main className="algo-page work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
+      <nav className="work-rail" aria-label={t(L("Разделы курса", "Course sections", "Курс бөлімдері"))}>
+        {tabs.map(([id, Icon, label]) => (
+          <button className={btn} key={id} aria-current={tab === id ? "page" : undefined} onClick={() => navigate(id)}>
+            <Icon size={17} />{t(label)}
+          </button>
+        ))}
+      </nav>
+      <section ref={sections} tabIndex={-1} className="algo-content algo-stack">
         <div>
-          <p className="algo-kicker">
-            <Code2 size={17} /> AlgoStep
-          </p>
-          <h1>
-            {t(
-              L(
-                "Пойми, как работает код.",
-                "See how code works.",
-                "Кодтың қалай жұмыс істейтінін түсін.",
-              ),
-            )}
-          </h1>
-          <p>
-            {t(
-              L(
-                "Выбери язык, разбери пример, запусти решение на граничных случаях и проверь, какой навык уже можешь применить.",
-                "Choose a language, trace an example, run your solution against edge cases, and see which skills you can apply.",
-                "Тілді таңда, мысалды талда, шешімді шекаралық жағдайларда іске қос және қай дағдыңды қолдана алатыныңды көр.",
-              ),
-            )}
-          </p>
-          <div className="algo-row">
-            <button className="algo-primary" onClick={() => navigate("lab")}>
-              {t(
-                L(
-                  "Сравнить алгоритмы",
-                  "Compare algorithms",
-                  "Алгоритмдерді салыстыру",
-                ),
-              )}
-              <ArrowRight size={18} />
-            </button>
-            <button onClick={() => navigate("test")}>
-              {t(
-                L(
-                  "Пройти диагностику",
-                  "Take the diagnostic",
-                  "Диагностикадан өту",
-                ),
-              )}
-            </button>
-          </div>
+          <p className="algo-subtle text-sm">{t(L("Открытый курс", "Open course", "Ашық курс"))}</p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t(tabs.find(([id]) => id === tab)![2])}</h1>
         </div>
-        <div className="algo-terminal">
-          <div>
-            <span>compare.js</span>
-            <span>{t(L("ПОИСК", "SEARCH", "ІЗДЕУ"))}</span>
-          </div>
-          <p>
-            <span>target</span> ← 23
-          </p>
-          <div className="algo-terminal-cells">
-            {[2, 5, 8, 12, 17, 23, 31, 44].map((n) => (
-              <span className={n === 23 ? "found" : ""} key={n}>
-                {n}
-              </span>
-            ))}
-          </div>
-          <dl>
-            <div>
-              <dt>{t(L("Линейный", "Linear", "Сызықтық"))}</dt>
-              <dd>6</dd>
-            </div>
-            <div>
-              <dt>{t(L("Двоичный", "Binary", "Екілік"))}</dt>
-              <dd>2</dd>
-            </div>
-          </dl>
-          <p className="algo-terminal-note">
-            {t(
-              L(
-                "Сравнения для этого массива и цели",
-                "Comparisons on this array and target",
-                "Осы массив пен мақсат үшін салыстырулар",
-              ),
-            )}
-          </p>
-        </div>
-      </div>
-      <section ref={sections} tabIndex={-1} className="algo-content">
-        <nav
-          className="algo-tabs"
-          aria-label={t(
-            L("Разделы AlgoStep", "AlgoStep sections", "AlgoStep бөлімдері"),
-          )}
-        >
-          {tabs.map(([id, Icon, label]) => (
-            <button
-              key={id}
-              aria-pressed={tab === id}
-              onClick={() => navigate(id)}
-            >
-              <Icon size={18} />
-              {t(label)}
-            </button>
-          ))}
-        </nav>
-        <h2>{t(tabs.find((item) => item[0] === tab)![2])}</h2>
         {tab === "lessons" && (
           <Lessons
             progress={progress.lessons}
@@ -228,6 +155,9 @@ export default function ProgrammingPage() {
   );
 }
 
+const validIndex = (value: number, length: number, fallback = 0) =>
+  Number.isInteger(value) && value >= 0 && value < length ? value : fallback;
+
 function Lessons({
   progress,
   onComplete,
@@ -238,8 +168,9 @@ function Lessons({
   onPractise: () => void;
 }) {
   const { t } = useLocale();
-  const [track, selectTrack] = useState(1);
-  const [unit, selectUnit] = useState(0);
+  const [track, selectTrack] = useState(() => validIndex(readLocal("algostep-track", 1), tracks.length, 1));
+  const [unit, selectUnit] = useState(() => validIndex(readLocal("algostep-unit", 0), units.length));
+  useEffect(() => { writeLocal("algostep-track", track); writeLocal("algostep-unit", unit); }, [track, unit]);
   const current = tracks[track];
   const lesson = units[unit];
   const key = `${track}:${unit}`;
@@ -352,9 +283,20 @@ function Diagnostic({
   onResults: () => void;
 }) {
   const { t } = useLocale();
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState(false);
+  const [answers, setAnswers] = useState<Record<number, number>>(() => {
+    const saved = readLocal<Record<number, number>>("algostep-diagnostic-answers", {});
+    return Object.fromEntries(questions.flatMap((question, index) => {
+      const answer = saved[index];
+      return validIndex(answer, question.choices.length, -1) === -1 ? [] : [[index, answer]];
+    }));
+  });
+  const [checked, setChecked] = useState(() =>
+    Object.keys(answers).length === questions.length && readLocal<boolean>("algostep-diagnostic-submitted", false));
   const [cursor, setCursor] = useState(0);
+  useEffect(() => {
+    writeLocal("algostep-diagnostic-answers", answers);
+    writeLocal("algostep-diagnostic-submitted", checked);
+  }, [answers, checked]);
   const question = questions[cursor];
   const count = Object.keys(answers).length;
   const score = questions.filter((q, i) => answers[i] === q.correct).length;
@@ -494,7 +436,8 @@ function Diagnostic({
 function Practice({ onComplete }: { onComplete: (index: number) => void }) {
   const { t } = useLocale();
   const [exercise, setExercise] = useState(0);
-  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [drafts, setDrafts] = useState<Record<number, string>>(() => readLocal("algostep-lab-drafts", {}));
+  useEffect(() => writeLocal("algostep-lab-drafts", drafts), [drafts]);
   const [result, setResult] = useState<{ cases?: boolean[]; error?: string }>();
   const [busy, setBusy] = useState(false);
   const pending = useRef<{ worker: Worker; timer: number } | null>(null);

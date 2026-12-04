@@ -6,7 +6,7 @@ import { ProgrammingLocale } from './programming/locale'
 import { tr } from './contentLocales'
 import Dashboard from './Dashboard'
 import Home from './Home'
-import { pathFor, routeFrom, type Route } from './routes'
+import { cabinetRoutes, pathFor, routeFrom, type Route } from './routes'
 import { btn, muted, primary, readLocal, writeLocal } from './ui'
 
 const ProgrammingPage = lazy(() => import('./programming/ProgrammingPage'))
@@ -19,12 +19,13 @@ export default function App() {
   })
   const [route, setRoute] = useState<Route>(currentRoute)
   const [user, setUser] = useState<User | null | undefined>()
-  const [labTheme, setLabTheme] = useState(() => readLocal<string>('algostep-lab-theme', '') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
-  const toggleLabTheme = () => {
-    const next = labTheme === 'dark' ? 'light' : 'dark'
-    setLabTheme(next)
-    writeLocal('algostep-lab-theme', next)
+  const [theme, setTheme] = useState(() => readLocal<string>('algostep-theme', readLocal<string>('algostep-lab-theme', '')) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    writeLocal('algostep-theme', next)
   }
+  useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark') }, [theme])
   const [sessionError, setSessionError] = useState<unknown>()
   const [logoutBusy, setLogoutBusy] = useState(false)
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
@@ -43,8 +44,8 @@ export default function App() {
     let active = true
     api<{ user: User | null }>('session').then(data => {
       if (active) setUser(current => current === undefined ? data.user : current)
-    }, () => {
-      if (active) setUser(current => current === undefined ? null : current)
+    }, reason => {
+      if (active) { setSessionError(reason); setUser(current => current === undefined ? null : current) }
     })
     return () => { active = false }
   }, [])
@@ -53,8 +54,9 @@ export default function App() {
     writeLocal('algostep-locale', locale)
   }, [locale])
 
-  function go(next: Route) {
-    if (location.pathname !== pathFor(next) || location.hash) history.pushState(null, '', pathFor(next))
+  function go(next: Route, search = '') {
+    if (location.pathname !== pathFor(next) || location.search !== search || location.hash)
+      history.pushState(null, '', pathFor(next) + search)
     setRoute(next)
     window.scrollTo(0, 0)
   }
@@ -75,28 +77,31 @@ export default function App() {
   }
 
   function signedIn(account: User) {
+    setSessionError(undefined)
     setUser(account)
-    go(isPublic ? 'cabinet' : route)
+    const next = new URLSearchParams(location.search).get('next')
+    const destination = cabinetRoutes.find(item => pathFor(item) === next)
+    go(destination ?? (isPublic ? 'cabinet' : route))
   }
 
-  return <div className="min-h-screen bg-[#050816] text-[#f4f7ff]">
-    <header className="border-b border-[#202842] bg-[#090e20]">
+  return <div className="min-h-screen bg-page text-ink">
+    <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-10">
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2.5 text-xl font-extrabold">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#2865da]"><Code2 size={20}/></span>
-          <span>Algo<span className="text-[#80b3ff]">Step</span></span>
+          <span className="grid size-9 place-items-center rounded-xl bg-accent text-on-accent"><Code2 size={20}/></span>
+          <span>Algo<span className="text-accent">Step</span></span>
         </button>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label={text('Interface language', 'Язык интерфейса', 'Интерфейс тілі')} value={locale} onChange={e => setLocale(+e.target.value)} className={`${btn} bg-[#10162a]`}>
+          <select aria-label={text('Interface language', 'Язык интерфейса', 'Интерфейс тілі')} value={locale} onChange={e => setLocale(+e.target.value)} className={`${btn} bg-surface`}>
             <option value={0}>English</option><option value={1}>Русский</option><option value={2}>Қазақша</option>
           </select>
-          <button className={btn} aria-current={route === 'programming' ? 'page' : undefined} onClick={() => go('programming')}>
-            {text('Programming lab', 'Лаборатория', 'Зертхана')}
+          <button className={btn} aria-current={route === 'programming' ? 'page' : undefined} onClick={() => { if (route !== 'programming') go('programming') }}>
+            {text('Course', 'Курс', 'Курс')}
           </button>
-          {route === 'programming' && <button className={btn} aria-pressed={labTheme === 'dark'}
-            aria-label={text('Toggle dark theme', 'Переключить тёмную тему', 'Қараңғы тақырыпты ауыстыру')} onClick={toggleLabTheme}>
-            {labTheme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
-          </button>}
+          <button className={btn} aria-pressed={theme === 'dark'}
+            aria-label={text('Toggle dark theme', 'Переключить тёмную тему', 'Қараңғы тақырыпты ауыстыру')} onClick={toggleTheme}>
+            {theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}
+          </button>
           {user ? <>
             <button className={btn} onClick={() => go('cabinet')}>{text('Dashboard', 'Личный кабинет', 'Жеке кабинет')}</button>
             <button className={btn} onClick={logout} disabled={logoutBusy}><LogOut size={16}/> {text('Sign out', 'Выйти', 'Шығу')}</button>
@@ -107,20 +112,19 @@ export default function App() {
         </div>
       </div>
     </header>
-    {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-rose-300" role="alert">{apiError(sessionError, locale)}</p>}
-    {route === 'programming' && <div className={labTheme === 'dark' ? 'dark' : undefined}>
+    {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-danger" role="alert">{apiError(sessionError, locale)}</p>}
+    {route === 'programming' &&
       <ProgrammingLocale.Provider value={locale}>
         <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
           <ProgrammingPage/>
         </Suspense>
-      </ProgrammingLocale.Provider>
-    </div>}
-    {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go(user ? 'cabinet' : 'register')} onLogin={() => go('login')}/>}
-    {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register')}/>}
-    {!isPublic && (user ? <Dashboard key={user.id} user={user} locale={locale} view={route} go={go}/>
-      : user === null ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register')}/>
+      </ProgrammingLocale.Provider>}
+    {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
+    {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
+    {!isPublic && (user ? <Dashboard key={user.id} user={user} locale={locale} view={route} go={go} dark={theme === 'dark'}/>
+      : user === null ? <AccountForm key="gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=' + encodeURIComponent(pathFor(route)))}/>
       : <main className="mx-auto max-w-7xl px-5 py-12"><p role="status">{text('Loading your account…', 'Открываем личный кабинет…', 'Жеке кабинет ашылуда…')}</p></main>)}
-    <footer className={`mx-auto max-w-7xl border-t border-[#202842] px-5 py-5 text-sm lg:px-10 ${muted}`}>
+    <footer className={`mx-auto max-w-7xl border-t border-line px-5 py-5 text-sm lg:px-10 ${muted}`}>
       AlgoStep · {text('Programming and algorithms', 'Программирование и алгоритмы', 'Бағдарламалау және алгоритмдер')}
     </footer>
   </div>

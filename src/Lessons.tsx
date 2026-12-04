@@ -47,17 +47,17 @@ export default function Lessons({ locale, lang, onLanguage, done, onComplete, on
         {langs.map(language => <option key={language}>{language}</option>)}
       </select>
       {levels.map((level, group) => <div className="mt-4" key={level}>
-        <h2 className="px-2 text-xs font-semibold uppercase tracking-wider text-blue-200">{levelName(group, locale)}</h2>
+        <h2 className="px-2 text-xs font-semibold uppercase tracking-wider text-accent">{levelName(group, locale)}</h2>
         {topics.map((name, i) => levelFor[i] === group && <button key={name} disabled={busy} aria-pressed={i === topic}
           onClick={() => selectTopic(i)}
-          className={`mt-1 flex min-h-10 w-full items-center justify-between gap-1 rounded-lg px-2 text-left text-sm ${i === topic ? 'bg-[#25365e]' : 'hover:bg-[#1c2743]'}`}>
+          className={`mt-1 flex min-h-10 w-full items-center justify-between gap-1 rounded-lg px-2 text-left text-sm ${i === topic ? 'bg-selected' : 'hover:bg-raised'}`}>
           {topicName(i, locale)}
-          {done.includes(`${lang}:${name}`) && <span aria-label={text('Completed', 'Пройдено', 'Аяқталды')} className="text-emerald-300">✓</span>}
+          {done.includes(`${lang}:${name}`) && <span aria-label={text('Completed', 'Пройдено', 'Аяқталды')} className="text-positive">✓</span>}
         </button>)}
       </div>)}
     </aside>
     <article className={`${panel} space-y-5 p-5 sm:p-7`}>
-      <div className="flex items-center gap-2 text-sm text-[#9dbaff]">
+      <div className="flex items-center gap-2 text-sm text-accent">
         <BookOpen size={16}/> {lang} / {levelName(levelFor[topic], locale)} / {topic + 1}–{topics.length}
       </div>
       <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{topicName(topic, locale)}</h2>
@@ -66,9 +66,9 @@ export default function Lessons({ locale, lang, onLanguage, done, onComplete, on
         <h3 className="mb-2 text-sm font-semibold">{topic === 0
           ? text(`${lang} code snippet`, `Фрагмент кода на ${lang}`, `${lang} тіліндегі код үзіндісі`)
           : text('Worked example · pseudocode', 'Разбор примера · псевдокод', 'Мысал · псевдокод')}</h3>
-        <pre className="whitespace-pre-wrap rounded-xl bg-[#070d20] p-4 text-sm text-[#9be9c2]">{topic === 0 ? variableExamples[langs.indexOf(lang)] : example}</pre>
+        <pre className="whitespace-pre-wrap rounded-xl bg-raised p-4 text-sm text-positive">{topic === 0 ? variableExamples[langs.indexOf(lang)] : example}</pre>
       </div>
-      <div className="rounded-xl border border-[#344365] bg-[#151e39] p-4">
+      <div className="rounded-xl border border-line bg-raised p-4">
         <h3 className="font-bold">{text('Try it yourself', 'Самостоятельное упражнение', 'Өз бетіңізше орындаңыз')}</h3>
         <p className={`mt-1 text-sm ${muted}`}>{exercise}</p>
       </div>
@@ -76,13 +76,13 @@ export default function Lessons({ locale, lang, onLanguage, done, onComplete, on
         <h3 className="font-bold">{text('Quick check', 'Проверка знаний', 'Білімді тексеру')}</h3>
         <p className="my-2">{question}</p>
         <div className="flex flex-wrap gap-2">{choices.map((choice, i) => <button key={i}
-          className={`${btn} ${answer === i ? passed ? 'bg-emerald-900' : 'bg-amber-900' : ''}`}
+          className={`${btn} ${answer === i ? passed ? 'bg-selected' : 'bg-raised' : ''}`}
           aria-pressed={answer === i} disabled={busy} onClick={() => submitAnswer(i)}>{choice}</button>)}</div>
         <p role="status" className="mt-3">{answer === null ? '' : passed
           ? text('Correct. Lesson completed!', 'Верно. Урок пройден!', 'Дұрыс. Сабақ аяқталды!')
           : text('Revisit the example and try again.', 'Неверно. Вернитесь к примеру и попробуйте ещё раз.', 'Қате. Мысалды қарап, қайта көріңіз.')}</p>
       </div>
-      {error && <p role="alert" className="text-rose-300">{error}</p>}
+      {error && <p role="alert" className="text-danger">{error}</p>}
       {completed && <button className={primary} disabled={busy} onClick={next}>
         {topic + 1 < topics.length ? text('Next lesson', 'Следующий урок', 'Келесі сабақ') : text('View results', 'Смотреть результаты', 'Нәтижелерді көру')}
         <ChevronRight size={16}/></button>}

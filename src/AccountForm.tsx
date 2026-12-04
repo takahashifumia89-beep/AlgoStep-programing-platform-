@@ -61,7 +61,7 @@ export default function AccountForm({ register, locale, onSuccess, onSwitch }: {
           <input name="confirmation" type={show ? 'text' : 'password'} className={`${field} w-full`} autoComplete="new-password" required maxLength={128} />
         </label>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={show} onChange={e => setShow(e.target.checked)} />{text('Show password', 'Показать пароль', 'Құпиясөзді көрсету')}</label>
-        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button className={`${primary} w-full`} disabled={busy}>{busy ? text('Please wait…', 'Подождите…', 'Күтіңіз…') : title}<ArrowRight size={16}/></button>
       </form>
       <button type="button" className={`${btn} mt-4 w-full`} onClick={onSwitch} disabled={busy}>{register

@@ -1,10 +1,10 @@
-export const panel = 'rounded-2xl border border-[#242c46] bg-[#10162a]'
-export const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#344365] px-4 text-sm font-semibold hover:bg-[#233151] transition disabled:opacity-50 disabled:cursor-not-allowed'
-export const primary = `${btn} !bg-[#2865da] !border-[#4381fb] text-white enabled:hover:!bg-[#3474ef]`
-export const field = 'min-h-11 rounded-xl border border-[#344365] bg-[#0a1022] px-3 text-sm text-white'
-export const muted = 'text-[#bdc9e1]'
+export const panel = 'rounded-2xl border border-line bg-surface'
+export const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold hover:bg-raised transition disabled:opacity-50 disabled:cursor-not-allowed'
+export const primary = `${btn} bg-accent border-accent text-on-accent enabled:hover:bg-accent/90`
+export const field = 'min-h-11 rounded-xl border border-line bg-raised px-3 text-sm text-ink'
+export const muted = 'text-muted-ink'
 export { langs } from './learning'
-export const difficultyColors = ['text-emerald-300','text-cyan-300','text-amber-300','text-violet-300']
+export const difficultyColors = ['text-positive','text-accent','text-caution','text-accent']
 export function readLocal<T>(key: string, fallback: T): T {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback } catch { return fallback }
 }

@@ -25,10 +25,10 @@ Object.assign(globalThis, { MonacoEnvironment: {
 } })
 loader.config({ monaco })
 
-export default function CodeEditor({ file, language, value, onChange, label, loading }: {
-  file: string; language: string; value: string; onChange: (source: string) => void; label: string; loading: string
+export default function CodeEditor({ file, language, value, onChange, label, loading, dark }: {
+  file: string; language: string; value: string; onChange: (source: string) => void; label: string; loading: string; dark: boolean
 }) {
-  return <Editor theme="vs-dark" path={file} language={language} value={value} onChange={v=>onChange(v ?? '')}
-    height="340px" loading={<p className="p-5 text-slate-300">{loading}</p>}
+  return <Editor theme={dark ? "vs-dark" : "vs"} path={file} language={language} value={value} onChange={v=>onChange(v ?? '')}
+    height="340px" loading={<p className="p-5 text-muted-ink">{loading}</p>}
     options={{ ariaLabel: label, automaticLayout: true, minimap: {enabled:false}, fontSize:14, padding:{top:16}, scrollBeyondLastLine:false, tabSize:4 }} />
 }

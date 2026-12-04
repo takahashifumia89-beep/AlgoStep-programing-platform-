@@ -19,7 +19,12 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
   const [result, setResult] = useState<RunResult & { match?: boolean }>()
   const active = useRef<AbortController | null>(null)
 
-  useEffect(() => () => active.current?.abort(), [])
+  useEffect(() => {
+    active.current = null
+    setRunning(false)
+    setResult(undefined)
+    return () => active.current?.abort()
+  }, [code])
   const stop = () => {
     active.current?.abort()
     active.current = null
@@ -57,7 +62,7 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
     unavailable: text('Could not start the runner', 'Не удалось запустить среду', 'Ортаны іске қосу мүмкін болмады'),
   }[result.status]
 
-  return <section className="space-y-3 border-y border-[#242c46] px-4 py-3">
+  return <section className="space-y-3 border-y border-line px-4 py-3">
     <label className="block text-sm font-semibold" htmlFor="runner-input">{text('Program input', 'Входные данные', 'Бағдарлама кірісі')}</label>
     <textarea id="runner-input" className={`${field} block w-full p-2 font-mono`} rows={2} value={input}
       maxLength={4 * 1024 * 1024} onChange={event => { setInput(event.target.value); setResult(undefined) }} disabled={running} />
@@ -74,8 +79,8 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
       ? text('Read input with readLine() or stdin. Print with console.log().', 'Ввод через readLine() или stdin. Вывод через console.log().', 'Кіріс үшін readLine() не stdin, шығыс үшін console.log() қолданыңыз.')
       : text('Read input with input(). Print with print().', 'Ввод через input(). Вывод через print().', 'Кіріс үшін input(), шығыс үшін print() қолданыңыз.')}</p>
     {result && <div className="space-y-2 text-sm" role="status">
-      <p className={result.status === 'ok' && result.match !== false ? 'text-emerald-300' : 'text-amber-300'}>{status}</p>
-      {result.output && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-[#090e20] p-2">{result.output}</pre>}
+      <p className={result.status === 'ok' && result.match !== false ? 'text-positive' : 'text-caution'}>{status}</p>
+      {result.output && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-surface p-2">{result.output}</pre>}
       {result.detail && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">{result.detail}</pre>}
     </div>}
   </section>

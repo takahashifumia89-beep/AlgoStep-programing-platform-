@@ -22,3 +22,60 @@
     }
   }
 }
+
+@theme inline {
+  --color-page: var(--site-page);
+  --color-surface: var(--site-surface);
+  --color-raised: var(--site-raised);
+  --color-ink: var(--site-ink);
+  --color-muted-ink: var(--site-muted);
+  --color-line: var(--site-line);
+  --color-accent: var(--site-accent);
+  --color-on-accent: var(--site-on-accent);
+  --color-selected: var(--site-selected);
+  --color-positive: var(--site-positive);
+  --color-caution: var(--site-caution);
+  --color-danger: var(--site-danger);
+}
+
+:root {
+  color-scheme: light;
+  --site-page: #f5f5ef;
+  --site-surface: #fdfdf9;
+  --site-raised: #ecede3;
+  --site-ink: #20241b;
+  --site-muted: #585e4f;
+  --site-line: #cbd0c1;
+  --site-accent: #405b25;
+  --site-on-accent: #fff;
+  --site-selected: #e3ebd3;
+  --site-positive: #166344;
+  --site-caution: #865413;
+  --site-danger: #a33341;
+}
+:root.dark {
+  color-scheme: dark;
+  --site-page: #171914;
+  --site-surface: #1f231b;
+  --site-raised: #282e23;
+  --site-ink: #f0f2e8;
+  --site-muted: #b6beaa;
+  --site-line: #424a39;
+  --site-accent: #c6df98;
+  --site-on-accent: #1b2612;
+  --site-selected: #36432a;
+  --site-positive: #a2d9ae;
+  --site-caution: #efc88a;
+  --site-danger: #ffa7a8;
+}
+
+body { background: var(--site-page); color: var(--site-ink); }
+.site-shell { min-height: calc(100dvh - 133px); }
+.work-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(1rem,3vw,2.5rem); }
+.work-rail { display: flex; gap: .35rem; flex-wrap: wrap; align-content: start; padding-bottom: .8rem; border-bottom: 1px solid var(--site-line); }
+.work-rail > :where(a,button) { display: inline-flex; align-items: center; text-align: start; justify-content: flex-start; }
+.work-rail [aria-current="page"] { color: var(--site-accent); background: var(--site-selected); border-color: var(--site-line); }
+@media (min-width: 900px) {
+  .work-layout { grid-template-columns: 208px minmax(0,1fr); }
+  .work-rail { position: sticky; top: 1rem; display: grid; grid-auto-rows: min-content; align-self: start; padding: 0 .85rem 0 0; border-bottom: 0; border-right: 1px solid var(--site-line); }
+}

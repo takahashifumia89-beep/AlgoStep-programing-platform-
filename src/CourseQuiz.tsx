@@ -31,16 +31,16 @@ export default function CourseQuiz({ locale, onResult }: { locale: number; onRes
     {topics.map((topic, i) => {
       const [, , , question, choices] = lessonContent(i, locale)
       return <fieldset key={topic} className={`${panel} p-4`} disabled={busy || !!result}>
-        <legend className="px-2 text-sm font-semibold text-blue-200">{i + 1}. {topicName(i, locale)}</legend>
+        <legend className="px-2 text-sm font-semibold text-accent">{i + 1}. {topicName(i, locale)}</legend>
         <p className="mb-3 font-medium">{question}</p>
-        <div className="flex flex-wrap gap-2">{choices.map((choice, option) => <label className={`${btn} ${answers[i] === option ? 'bg-[#25365e]' : ''}`} key={option}>
+        <div className="flex flex-wrap gap-2">{choices.map((choice, option) => <label className={`${btn} ${answers[i] === option ? 'bg-selected' : ''}`} key={option}>
           <input type="radio" name={`question-${i}`} checked={answers[i] === option} onChange={() => setAnswers(current => current.map((value, n) => n === i ? option : value))}/>{choice}
         </label>)}</div>
-        {result && <p className={`mt-3 text-sm ${result.correct[i] ? 'text-emerald-300' : 'text-amber-300'}`}>{result.correct[i] ? text('Correct', 'Верно', 'Дұрыс') : text('Review this topic', 'Повторите эту тему', 'Осы тақырыпты қайталаңыз')}</p>}
+        {result && <p className={`mt-3 text-sm ${result.correct[i] ? 'text-positive' : 'text-caution'}`}>{result.correct[i] ? text('Correct', 'Верно', 'Дұрыс') : text('Review this topic', 'Повторите эту тему', 'Осы тақырыпты қайталаңыз')}</p>}
       </fieldset>
     })}
     <p role="status" className="text-lg font-semibold">{result ? text(`Result: ${result.score}/${result.total}`, `Результат: ${result.score}/${result.total}`, `Нәтиже: ${result.score}/${result.total}`) : text(`Answered: ${answered}/${topics.length}`, `Ответы: ${answered}/${topics.length}`, `Жауап: ${answered}/${topics.length}`)}</p>
-    {error && <p role="alert" className="text-rose-300">{error}</p>}
+    {error && <p role="alert" className="text-danger">{error}</p>}
     {result ? <button className={btn} onClick={() => { setResult(undefined); setAnswers(topics.map(() => null)) }}>{text('Try again', 'Пройти снова', 'Қайта тапсыру')}</button>
       : <button className={primary} onClick={submit} disabled={busy || answered !== topics.length}>{text('Submit test', 'Проверить тест', 'Тестті тексеру')}</button>}
   </div>
