@@ -19,16 +19,16 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
         <div>
           <h1 className="relative max-w-3xl text-[clamp(2.45rem,6vw,5rem)] font-extrabold leading-[1.02] tracking-tight">
             {text('Learn algorithms', 'Изучайте алгоритмы', 'Алгоритмдерді үйреніңіз')}<br/>
-            <span className="text-[#c4b5fd]">{text('by solving problems', 'решая задачи', 'есеп шығару арқылы')}</span>
+            <span className="text-[#c5f681]">{text('by solving problems', 'решая задачи', 'есеп шығару арқылы')}</span>
           </h1>
-          <p className={`mt-6 max-w-xl text-lg leading-relaxed text-[#e2def8]`}>{text('A course for beginners who want to understand how code works. Study a short lesson, check yourself, then try the same idea in code.', 'Курс для тех, кто начинает программировать и хочет понимать, как работает код. Разберите короткий урок, проверьте себя и примените идею в задаче.', 'Кодтың қалай жұмыс істейтінін түсінгісі келетін бастаушыларға арналған курс. Қысқа сабақ оқып, біліміңізді тексеріп, идеяны есепте қолданыңыз.')}</p>
+          <p className={`mt-6 max-w-xl text-lg leading-relaxed text-[#deebdf]`}>{text('A course for beginners who want to understand how code works. Study a short lesson, check yourself, then try the same idea in code.', 'Курс для тех, кто начинает программировать и хочет понимать, как работает код. Разберите короткий урок, проверьте себя и примените идею в задаче.', 'Кодтың қалай жұмыс істейтінін түсінгісі келетін бастаушыларға арналған курс. Қысқа сабақ оқып, біліміңізді тексеріп, идеяны есепте қолданыңыз.')}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <button className={primary} onClick={onStart}>{text('Open the course', 'Открыть курс', 'Курсты ашу')}<ArrowRight size={17}/></button>
             <button className={btn} onClick={onLogin}>{signedIn ? text('Dashboard', 'Кабинет', 'Кабинет') : text('Sign in', 'Войти', 'Кіру')}</button>
           </div>
         </div>
-        <div className={`${panel} overflow-hidden text-ink shadow-sm`}>
-          <div className="flex items-center justify-between enkodra-hero border-b border-line px-5 py-3">
+        <div className={`${panel} enkodra-demo overflow-hidden text-ink shadow-sm`}>
+          <div className="flex items-center justify-between bg-raised border-b border-line px-5 py-3">
             <span className="inline-flex items-center gap-2 text-sm font-semibold"><Code2 size={18} className="text-accent"/> {text('Example problem', 'Пример задачи', 'Есеп мысалы')}</span>
             <span className="font-mono text-xs text-accent">Python</span>
           </div>

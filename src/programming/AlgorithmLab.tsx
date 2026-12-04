@@ -99,29 +99,22 @@ export default function AlgorithmLab() {
     return (
       <article className="algo-card algo-lane" key={name}>
         <h3>{t(names[name])}</h3>
-        <div className="enkodra-trace-bars" aria-hidden="true">
-          {step.values.map((value, i) => <i key={i} data-active={step.active.includes(i)}
-            data-found={step.found === i} style={{ height: `${12 + 86 * Math.abs(value) / largest}%` }}/>)}
-        </div>
-        <div className="algo-cells" aria-label={step.values.join(", ")}>
-          {step.values.map((n, i) => guess && name === algorithms[0] ? <button key={i} aria-pressed={guess.includes(i)}
-            aria-label={String(n) + " · " + i} onClick={() => pick(i)}>{n}<small>{i}</small></button> : (
-            <span
-              key={i}
-              className={
-                step.found === i
-                  ? "found"
-                  : step.active.includes(i)
-                    ? "active"
-                    : step.range && (i < step.range[0] || i > step.range[1])
-                      ? "excluded"
-                      : ""
-              }
-            >
-              {n}
-              <small>{i}</small>
-            </span>
-          ))}
+        <div className="enkodra-trace-scroll" tabIndex={0}
+          aria-label={t(L("Массив и индексы", "Array elements and indices", "Массив пен индекстер"))}>
+          <div className="enkodra-trace" style={{ minWidth: `${step.values.length * 2.9 + 1}rem` }}>
+            {step.values.map((n, i) => (
+              <div className="enkodra-trace-column" key={i}
+                data-current={step.active.includes(i) || step.found === i}
+                data-swap={step.exchange?.includes(i) ?? false}
+                data-outside={!!step.range && (i < step.range[0] || i > step.range[1])}>
+                <div className="enkodra-trace-meter" aria-hidden="true"><i style={{ height: `${12 + 86 * Math.abs(n) / largest}%` }}/></div>
+                {guess && name === algorithms[0]
+                  ? <button className="enkodra-trace-cell" aria-pressed={guess.includes(i)}
+                      aria-label={String(n) + " · " + i} onClick={() => pick(i)}>{n}<small>{i}</small></button>
+                  : <span className="enkodra-trace-cell">{n}<small>{i}</small></span>}
+              </div>
+            ))}
+          </div>
         </div>
         <pre aria-label={t(L("Псевдокод", "Pseudocode", "Псевдокод"))}>
           {(mode === "search"
@@ -204,6 +197,21 @@ export default function AlgorithmLab() {
         {guess && <button onClick={() => setGuess(null)}>{t(L("Отмена", "Cancel", "Бас тарту"))}</button>}
         {feedback && <span role="status">{feedback}</span>}
       </div>}
+      <div className="algo-row">
+        <button onClick={() => {
+          setInput(mode === "sort" ? "34 12 28 11 36 24 15" : searchExample);
+          setTarget("23");
+          reset();
+        }}>{t(L("Обычный пример", "Standard example", "Қалыпты мысал"))}</button>
+        <button onClick={() => {
+          if (mode === "sort") setInput("48 42 36 30 24 18 12 6");
+          else { setInput(searchExample); setTarget("24"); }
+          reset();
+        }}>{mode === "sort" ? t(L("Обратный порядок", "Reverse order", "Кері рет")) : t(L("Цели нет в массиве", "Missing target", "Мақсат массивте жоқ"))}</button>
+        {mode === "sort" && <button onClick={() => { setInput("6 12 18 24 36 30 42 48"); reset(); }}>
+          {t(L("Почти отсортирован", "Nearly sorted", "Дерлік сұрыпталған"))}
+        </button>}
+      </div>
       <div className="algo-inputs">
         <label>
           {t(
@@ -256,6 +264,16 @@ export default function AlgorithmLab() {
         </p>
       ) : (
         <>
+          <dl className="enkodra-comparison" aria-label={t(L("Сравнения на текущем шаге", "Comparisons at this step", "Осы қадамдағы салыстырулар"))}>
+            {lanes.map((steps, n) => <div key={algorithms[n]}>
+              <dt>{t(names[algorithms[n]])}</dt>
+              <dd>{steps[Math.min(index, steps.length - 1)].comparisons} <small className="text-xs font-normal text-muted-ink">{t(L("сравнений", "comparisons", "салыстыру"))}</small></dd>
+            </div>)}
+            <div>
+              <dt>{t(L("Ход демонстрации", "Playback", "Көрсету барысы"))}</dt>
+              <dd>{index} / {last}</dd>
+            </div>
+          </dl>
           <div className="algo-grid two">
             {lanes.map((steps, n) =>
               lane(
