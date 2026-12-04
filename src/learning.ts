@@ -1,3 +1,4 @@
+export const langs = ['Python','C','C++','Java','JavaScript','C#','PHP','Go','Rust','Kotlin','Swift','Ruby']
 export const topics = ['Variables','Conditions','Loops','Arrays','Functions','Recursion','Sorting','Searching','Graphs','Dynamic programming']
 export const levels = ['Beginner','Elementary','Intermediate','Advanced']
 export const levelFor = [0,0,0,1,1,2,2,2,3,3]

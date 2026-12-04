@@ -11,7 +11,7 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
   sample: string
   expected: string
   locale: number
-  onMatch: () => void
+  onMatch: (output: string) => void
 }) {
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
   const [input, setInput] = useState(sample)
@@ -44,7 +44,7 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
       ? matchesSampleOutput(execution.output, expected)
       : undefined
     setResult({ ...execution, match })
-    if (match) onMatch()
+    if (match) onMatch(execution.output)
   }
 
   const status = result && {

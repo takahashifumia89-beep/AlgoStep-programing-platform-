@@ -7,7 +7,6 @@ import { problemContent, tr } from './contentLocales'
 import { btn, difficultyColors, field, langs, muted, panel, primary, readLocal, writeLocal } from './ui'
 
 const Monaco = lazy(()=>import('./CodeEditor'))
-const draftKey = 'algostep-drafts'
 
 class EditorBoundary extends Component<{children: ReactNode, fallback: ReactNode}, {failed: boolean}> {
   state = {failed:false}
@@ -15,8 +14,8 @@ class EditorBoundary extends Component<{children: ReactNode, fallback: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-export default function Workspace({ current, onSelect, lang, onLanguage, checked, onCheck, locale }: {
-  current: number; onSelect: (id:number)=>void; lang: string; onLanguage: (lang:string)=>void; checked: number[]; onCheck: (id:number)=>void; locale: number
+export default function Workspace({ current, onSelect, lang, onLanguage, checked, onCheck, locale, draftKey }: {
+  current: number; onSelect: (id:number)=>void; lang: string; onLanguage: (lang:string)=>void; checked: number[]; onCheck: (id:number, output:string)=>void; locale: number; draftKey: string
 }) {
   const [query,setQuery] = useState('')
   const [filter,setFilter] = useState(-1)
@@ -59,12 +58,12 @@ export default function Workspace({ current, onSelect, lang, onLanguage, checked
           </div>
           <EditorBoundary fallback={fallback}><Suspense fallback={<p className="p-5 text-slate-300">{text('Loading editor…','Загрузка редактора…','Редактор жүктелуде…')}</p>}><Monaco key={key} file={`file:///algostep/${current}/${file}`} language={syntax} value={code} onChange={save} label={editorLabel} loading={text('Loading editor…','Загрузка редактора…','Редактор жүктелуде…')}/></Suspense></EditorBoundary>
           {syntax === 'python' || syntax === 'javascript'
-            ? <CodeRunner key={key} language={syntax} code={code} sample={p.input} expected={p.output} locale={locale} onMatch={()=>onCheck(current)}/>
+            ? <CodeRunner key={key} language={syntax} code={code} sample={p.input} expected={p.output} locale={locale} onMatch={output=>onCheck(current, output)}/>
             : <p className="flex items-center gap-2 border-y border-[#242c46] px-4 py-3 text-sm text-slate-300">
                 <Info size={16} className="shrink-0"/> {text('Browser execution is available for Python and JavaScript. For this language, run locally and compare the output below.','В браузере запускаются Python и JavaScript. Этот язык можно запустить локально и сверить вывод ниже.','Браузерде Python мен JavaScript орындалады. Бұл тілді жергілікті іске қосып, нәтижені төменде салыстырыңыз.')}
               </p>}
           <div className="flex flex-wrap gap-2 px-4 pt-4">{([['sample',text('Sample check','Сверка примера','Мысалды салыстыру'),Terminal],['mentor',text('Study hints','Подсказки','Кеңестер'),BookOpen]] as const).map(([id,label,Icon])=><button key={id} className={`${btn} ${tab===id?'bg-[#25365e]':''}`} aria-pressed={id===tab} onClick={()=>setTab(id)}><Icon size={16}/>{label}</button>)}</div>
-          <div className="p-4">{tab==='sample'?<SampleCheck key={key} expected={p.output} onCheck={()=>onCheck(current)} checked={checked.includes(current)} locale={locale}/>:<Mentor key={current} problem={p} locale={locale}/>}</div>
+          <div className="p-4">{tab==='sample'?<SampleCheck key={key} expected={p.output} onCheck={output=>onCheck(current, output)} checked={checked.includes(current)} locale={locale}/>:<Mentor key={current} problem={p} locale={locale}/>}</div>
         </section>
       </div>
     </div>
@@ -78,15 +77,15 @@ function Sample({input,output,locale}:{input:string;output:string;locale:number}
   </div>
 }
 
-function SampleCheck({expected,onCheck,checked,locale}:{expected:string;onCheck:()=>void;checked:boolean;locale:number}) {
+function SampleCheck({expected,onCheck,checked,locale}:{expected:string;onCheck:(output:string)=>void;checked:boolean;locale:number}) {
   const [output,setOutput]=useState('')
   const [match,setMatch]=useState<boolean|null>(null)
   const text=(en:string,ru:string,kk:string)=>tr(locale,en,ru,kk)
-  return <form onSubmit={e=>{e.preventDefault();const pass=matchesSampleOutput(output, expected);setMatch(pass);if(pass)onCheck()}}>
+  return <form onSubmit={e=>{e.preventDefault();const pass=matchesSampleOutput(output, expected);setMatch(pass);if(pass)onCheck(output)}}>
     <label className="block text-sm font-semibold" htmlFor="sample-output">{text('Your sample output','Ваш вывод для примера','Мысал бойынша нәтижеңіз')}</label>
     <p className={`mb-2 mt-1 text-xs ${muted}`}>{text('Paste output from a local run or trace the sample by hand. This does not execute code, mark the problem solved, or award XP.','Вставьте вывод локального запуска или посчитайте ответ вручную. Сверка не запускает код, не засчитывает задачу и не даёт XP.','Жергілікті іске қосу нәтижесін қойыңыз немесе мысалды қолмен есептеңіз. Бұл кодты орындамайды, есепті шешілген деп белгілемейді және XP бермейді.')}</p>
     <textarea id="sample-output" value={output} onChange={e=>{setOutput(e.target.value);setMatch(null)}} className={`${field} block w-full p-2 font-mono`} rows={2}/>
-    <div className="mt-2 flex flex-wrap items-center gap-3"><button className={primary} disabled={!output.trim()}><FlaskConical size={16}/> {text('Compare output','Сравнить вывод','Нәтижені салыстыру')}</button><span role="status" className={`text-sm ${match===true?'text-emerald-300':match===false?'text-amber-300':muted}`}>{match===null?(checked?text('Sample compared before','Пример уже сверяли','Мысал бұрын салыстырылған'):''):match?text('Matches the public sample.','Совпадает с открытым примером.','Ашық мысалмен сәйкес келеді.'):text('Output differs from the public sample.','Вывод отличается от примера.','Нәтиже мысалдан өзгеше.')}</span></div>
+    <div className="mt-2 flex flex-wrap items-center gap-3"><button className={primary} disabled={!output.trim()}><FlaskConical size={16}/> {text('Compare output','Сравнить вывод','Нәтижені салыстыру')}</button><span role="status" className={`text-sm ${match===true?'text-emerald-300':match===false?'text-amber-300':muted}`}>{match===null?(checked?text('Sample matched before','Пример уже совпадал','Мысал бұрын сәйкес келген'):''):match?text('Matches the public sample.','Совпадает с открытым примером.','Ашық мысалмен сәйкес келеді.'):text('Output differs from the public sample.','Вывод отличается от примера.','Нәтиже мысалдан өзгеше.')}</span></div>
   </form>
 }
 

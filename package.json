@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "pnpm dev:cloud",
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
-    "check": "tsc --noEmit",
-    "deploy": "pnpm build && wrangler deploy"
+    "check": "tsc --noEmit && tsc -p worker",
+    "deploy": "pnpm build && pnpm deploy:cloud",
+    "dev:cloud": "pnpm build && wrangler d1 migrations apply DB --local && wrangler dev",
+    "deploy:cloud": "wrangler deploy && wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
@@ -21,6 +23,7 @@
     "skulpt": "1.2.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
