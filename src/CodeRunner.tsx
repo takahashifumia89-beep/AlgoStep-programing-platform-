@@ -68,7 +68,7 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
     <textarea id="runner-input" className={`${field} block w-full p-2 font-mono`} rows={2} value={input}
       maxLength={4 * 1024 * 1024} onChange={event => { setInput(event.target.value); setResult(undefined) }} disabled={running} />
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className={primary} disabled={running || !code.trim()} onClick={start}>
+      <button type="button" data-run-code className={primary} disabled={running || !code.trim()} onClick={start}>
         <Play size={15} />{running ? text('Running…', 'Выполняется…', 'Орындалуда…') : text('Run', 'Запустить', 'Іске қосу')}
       </button>
       {running && <button type="button" className={btn} onClick={stop}><Square size={15} />{text('Stop', 'Остановить', 'Тоқтату')}</button>}

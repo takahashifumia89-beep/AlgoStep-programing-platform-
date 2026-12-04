@@ -1,4 +1,4 @@
-name: AlgoStep checks
+name: Enkodra checks
 on:
   push:
     branches: [main]

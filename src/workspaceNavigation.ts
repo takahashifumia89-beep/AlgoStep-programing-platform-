@@ -1,4 +1,4 @@
-import { Bot, BookOpen, ChartNoAxesColumn, ClipboardCheck, Code2, GitCompareArrows, Terminal } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumn, ClipboardCheck, Code2, GitCompareArrows, Terminal } from 'lucide-react'
 import type { Route } from './routes'
 
 export const workspaceItems = [
@@ -8,11 +8,10 @@ export const workspaceItems = [
   ['lab', GitCompareArrows, ['Visualizer', 'Визуализатор', 'Визуализатор']],
   ['skills', ChartNoAxesColumn, ['Results', 'Результаты', 'Нәтижелер']],
   ['compiler', Terminal, ['Compiler', 'Компилятор', 'Компилятор']],
-  ['mentor', Bot, ['AI Mentor', 'AI Mentor', 'AI Mentor']],
 ] as const
 
 export type WorkspacePage = typeof workspaceItems[number][0]
-export type CoursePage = Exclude<WorkspacePage, 'compiler' | 'mentor'>
+export type CoursePage = Exclude<WorkspacePage, 'compiler'>
 
 export function pageFor(route: Route, search: string): WorkspacePage | undefined {
   switch (route) {
@@ -27,6 +26,6 @@ export function pageFor(route: Route, search: string): WorkspacePage | undefined
     case 'cabinet':
     case 'progress': return 'skills'
     case 'compiler':
-    case 'mentor': return route
+    case 'mentor': return 'compiler'
   }
 }

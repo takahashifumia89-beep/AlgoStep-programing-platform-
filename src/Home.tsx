@@ -14,21 +14,21 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
     [ChartNoAxesColumn, text('See your results', 'Смотрите результаты', 'Нәтижені қараңыз'), text('Your account keeps completed lessons, checked samples and recent test scores.', 'В кабинете сохраняются пройденные уроки, сверенные примеры и результаты последних тестов.', 'Кабинетте өткен сабақтар, салыстырылған мысалдар және соңғы тест нәтижелері сақталады.')],
   ] as const
   return <main>
-    <section className="border-b border-line bg-raised">
+    <section className="enkodra-hero border-b border-line">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:px-10 lg:py-18">
         <div>
-          <h1 className="max-w-3xl text-[clamp(2.45rem,6vw,5rem)] font-extrabold leading-[1.02] tracking-tight">
+          <h1 className="relative max-w-3xl text-[clamp(2.45rem,6vw,5rem)] font-extrabold leading-[1.02] tracking-tight">
             {text('Learn algorithms', 'Изучайте алгоритмы', 'Алгоритмдерді үйреніңіз')}<br/>
-            <span className="text-accent">{text('by solving problems', 'решая задачи', 'есеп шығару арқылы')}</span>
+            <span className="text-[#c4b5fd]">{text('by solving problems', 'решая задачи', 'есеп шығару арқылы')}</span>
           </h1>
-          <p className={`mt-6 max-w-xl text-lg leading-relaxed ${muted}`}>{text('A course for beginners who want to understand how code works. Study a short lesson, check yourself, then try the same idea in code.', 'Курс для тех, кто начинает программировать и хочет понимать, как работает код. Разберите короткий урок, проверьте себя и примените идею в задаче.', 'Кодтың қалай жұмыс істейтінін түсінгісі келетін бастаушыларға арналған курс. Қысқа сабақ оқып, біліміңізді тексеріп, идеяны есепте қолданыңыз.')}</p>
+          <p className={`mt-6 max-w-xl text-lg leading-relaxed text-[#e2def8]`}>{text('A course for beginners who want to understand how code works. Study a short lesson, check yourself, then try the same idea in code.', 'Курс для тех, кто начинает программировать и хочет понимать, как работает код. Разберите короткий урок, проверьте себя и примените идею в задаче.', 'Кодтың қалай жұмыс істейтінін түсінгісі келетін бастаушыларға арналған курс. Қысқа сабақ оқып, біліміңізді тексеріп, идеяны есепте қолданыңыз.')}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <button className={primary} onClick={onStart}>{text('Open the course', 'Открыть курс', 'Курсты ашу')}<ArrowRight size={17}/></button>
             <button className={btn} onClick={onLogin}>{signedIn ? text('Dashboard', 'Кабинет', 'Кабинет') : text('Sign in', 'Войти', 'Кіру')}</button>
           </div>
         </div>
         <div className={`${panel} overflow-hidden shadow-sm`}>
-          <div className="flex items-center justify-between border-b border-line bg-raised px-5 py-3">
+          <div className="flex items-center justify-between enkodra-hero border-b border-line px-5 py-3">
             <span className="inline-flex items-center gap-2 text-sm font-semibold"><Code2 size={18} className="text-accent"/> {text('Example problem', 'Пример задачи', 'Есеп мысалы')}</span>
             <span className="font-mono text-xs text-accent">Python</span>
           </div>
@@ -46,7 +46,7 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
     <section id="course" className="mx-auto max-w-7xl space-y-6 px-5 py-12 lg:px-10">
       <div>
         <h2 className="text-3xl font-bold">{text('What you will do', 'Что вас ждёт на курсе', 'Курста не істейсіз')}</h2>
-        <p className={muted}>{text('7 languages and 21 lessons. Start without an account.', '7 языков и 21 урок. Начни без регистрации.', '7 тіл және 21 сабақ. Тіркеусіз баста.')}</p>
+        <p className={muted}>{text('14 languages and 70 lessons. Start without an account.', '14 языков и 70 уроков. Начни без регистрации.', '14 тіл және 70 сабақ. Тіркеусіз баста.')}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{sections.map(([Icon, heading, description]) => <article className={`${panel} p-5`} key={heading}>
         <Icon className="mb-4 text-accent" size={24}/><h3 className="font-bold">{heading}</h3><p className={`mt-2 text-sm leading-relaxed ${muted}`}>{description}</p>

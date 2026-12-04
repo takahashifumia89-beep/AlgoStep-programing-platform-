@@ -71,7 +71,7 @@ export default function App() {
   }
 
   function openPage(page: WorkspacePage) {
-    if (page === 'compiler' || page === 'mentor') go(page)
+    if (page === 'compiler') go(page)
     else go('programming', page === 'lessons' ? '' : '?section=' + page)
   }
 
@@ -109,7 +109,7 @@ export default function App() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-10">
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2.5 text-xl font-extrabold">
           <span className="grid size-9 place-items-center rounded-2xl bg-accent text-on-accent"><Code2 size={20}/></span>
-          <span>Algo<span className="text-accent">Step</span></span>
+          <span>En<span className="text-accent">kodra</span></span>
         </button>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label={text('Interface language', 'Язык интерфейса', 'Интерфейс тілі')} value={locale} onChange={e => setLocale(+e.target.value)} className={`${btn} bg-surface`}>
@@ -133,7 +133,7 @@ export default function App() {
     </header>
     {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-danger" role="alert">{apiError(sessionError, locale)}</p>}
     {workspace && <div className="work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
-      <nav className="work-rail" aria-label={text('Workspace sections', 'Разделы AlgoStep', 'AlgoStep бөлімдері')}>
+      <nav className="work-rail" aria-label={text('Workspace sections', 'Разделы Enkodra', 'Enkodra бөлімдері')}>
         {workspaceItems.map(([id, Icon, label]) => <button className={btn} key={id}
           aria-current={workspace === id ? 'page' : undefined} onClick={() => openPage(id)}>
           <Icon size={17}/>{label[locale]}
@@ -141,12 +141,14 @@ export default function App() {
       </nav>
       <div className="min-w-0">
         <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-          {workspace === 'compiler' ? <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor}/>
-            : workspace === 'mentor' ? user
-              ? <MentorChat locale={locale} context={mentorContext}/>
-              : user === null
-                ? <AccountForm key="mentor-gate" register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=%2Fmentor')}/>
-                : <p role="status">{text('Loading account…', 'Загрузка аккаунта…', 'Тіркелгі жүктелуде…')}</p>
+          {workspace === 'compiler'
+            ? <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor} mentorOpen={route === 'mentor'}
+                mentor={user ? <MentorChat key={mentorContext?.code ?? 'chat'} locale={locale} context={mentorContext}/>
+                  : <section className="space-y-3">
+                      <h2 className="text-xl font-bold">AI Mentor</h2>
+                      <p className={muted}>{text('Sign in to analyze code with AI.', 'Войди, чтобы разобрать код вместе с ИИ.', 'Кодты AI арқылы талдау үшін кір.')}</p>
+                      <button className={primary} onClick={() => go('login', '?next=%2Fmentor')}>{text('Sign in', 'Войти', 'Кіру')}</button>
+                    </section>}/>
             : <ProgrammingLocale.Provider value={locale}>
                 <ProgrammingPage key={user?.id ?? 'guest'} userId={user?.id} locale={locale} page={workspace}
                   view={cabinetRoutes.find(item => item === route)}
@@ -166,7 +168,7 @@ export default function App() {
     {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
     <footer className={`mx-auto max-w-7xl border-t border-line px-5 py-5 text-sm lg:px-10 ${muted}`}>
-      AlgoStep · {text('Programming and algorithms', 'Программирование и алгоритмы', 'Бағдарламалау және алгоритмдер')}
+      Enkodra · {text('Programming and algorithms', 'Программирование и алгоритмы', 'Бағдарламалау және алгоритмдер')}
     </footer>
   </div>
 }

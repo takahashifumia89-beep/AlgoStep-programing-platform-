@@ -28,4 +28,20 @@ export const lessonDetails = [
     trap: L('Положительные числа и неотрицательные — разные условия. Ноль учитывается при ≥ 0 и пропускается при > 0.', 'Positive and nonnegative are different conditions. Zero counts with ≥ 0 and is skipped with > 0.', 'Оң және теріс емес сандардың шарттары бөлек. ≥ 0 кезінде нөл саналады, > 0 кезінде саналмайды.'),
     expected: L('Для условия > 0 проверь [-1, 0, 3, 3] → 2, [0, -1] → 0 и [] → 0.', 'For > 0, check [-1, 0, 3, 3] → 2, [0, -1] → 0 and [] → 0.', '> 0 шарты үшін [-1, 0, 3, 3] → 2, [0, -1] → 0 және [] → 0 нәтижелерін тексер.'),
   },
+  {
+    steps: [
+      L('Проследи вызов с аргументом 4. Параметр получает 4, тело умножает его на 2.', 'Trace a call with argument 4. The parameter receives 4 and the body doubles it.', '4 аргументімен шақыруды талда. Параметр 4 алады, дене оны екі еселейді.'),
+      L('Результат 8 возвращается вызывающему коду. Его можно сохранить или подставить в следующее вычисление.', 'The result, 8, goes back to the caller. Store it or use it in another calculation.', '8 нәтижесі шақырған кодқа қайтады. Оны сақта немесе келесі есепте қолдан.'),
+    ],
+    trap:L('Печать показывает значение на экране. Возврат передаёт его другому коду.', 'Printing displays a value. Returning passes it to other code.', 'Басып шығару мәнді көрсетеді. Қайтару оны басқа кодқа береді.'),
+    expected:L('Для −3, 0 и 4 ожидай −6, 0 и 8.', 'For −3, 0 and 4 expect −6, 0 and 8.', '−3, 0 және 4 үшін −6, 0 және 8 шығады.'),
+  },
+  {
+    steps: [
+      L('Выбери данные: code, Mix и пустая строка. Это три разных случая для преобразования.', 'Try code, Mix and the empty string. They exercise three different cases.', 'code, Mix және бос жолды тексер. Бұл үш бөлек жағдай.'),
+      L('Проверь, меняется ли исходная строка. Во многих языках операция возвращает новое значение.', 'Check whether the original changes. In many languages the operation returns a new value.', 'Бастапқы жол өзгере ме, тексер. Көп тілде амал жаңа мән қайтарады.'),
+    ],
+    trap:L('Преобразование ASCII-символов в цикле может не обработать Unicode. Для многоязычного текста используй подходящую библиотеку.', 'A loop over ASCII characters may mishandle Unicode. Use a suitable library for multilingual text.', 'ASCII бойынша цикл Unicode-ты дұрыс өңдемеуі мүмкін. Көптілді мәтінге тиісті кітапхана қолдан.'),
+    expected:L('Ожидай CODE, MIX и пустую строку.', 'Expect CODE, MIX and the empty string.', 'CODE, MIX және бос жол шығады.'),
+  },
 ] as const

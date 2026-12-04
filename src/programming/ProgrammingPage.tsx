@@ -7,6 +7,7 @@ import { workspaceItems, type CoursePage } from "../workspaceNavigation";
 import { field, readLocal, writeLocal } from "../ui";
 import { L, useLocale } from "./locale";
 import AlgorithmLab from "./AlgorithmLab";
+import LanguageQuiz from "./LanguageQuiz";
 import { questions, skills, trackNotes, tracks, units } from "./course";
 import { lessonDetails } from "./lessonDetails";
 import { exercises } from "./practice";
@@ -48,6 +49,7 @@ export default function ProgrammingPage({ userId, locale, page, view, onSection,
         {details("learn", t(L("Теория алгоритмов", "Algorithm theory", "Алгоритм теориясы")), renderWorkshop("learn"))}
       </>}
       {page === "test" && <>
+        <LanguageQuiz />
         <Diagnostic onComplete={value => record({ kind: "assessment", value })} onResults={() => navigate("skills")}/>
         {details("quiz", t(L("Тест по алгоритмам", "Algorithm exam", "Алгоритм тесті")), renderWorkshop("quiz"))}
       </>}
@@ -96,9 +98,9 @@ function Lessons({
       <p className="algo-subtle">
         {t(
           L(
-            "7 языков · 21 урок · от типов до обработки коллекций",
-            "7 languages · 21 lessons · from types to collections",
-            "7 тіл · 21 сабақ · типтерден жинақтарға дейін",
+            "14 языков · 70 уроков",
+            "14 languages · 70 lessons",
+            "14 тіл · 70 сабақ",
           ),
         )}
       </p>
@@ -124,16 +126,16 @@ function Lessons({
           <pre>
             <code>{current.code[unit]}</code>
           </pre>
-          <p className="algo-subtle">{t(trackNotes[track][unit])}</p>
-        <section className="algo-stack">
+          <p className="algo-subtle">{trackNotes[track]?.[unit] && t(trackNotes[track][unit])}</p>
+        {lessonDetails[unit] && <section className="algo-stack">
           <h4 className="font-semibold">{t(L("Разбор по шагам", "Step-by-step walkthrough", "Қадамдық талдау"))}</h4>
-          <ol className="list-decimal space-y-2 pl-5">{lessonDetails[unit].steps.map((step, index) => <li key={index}>{t(step)}</li>)}</ol>
-          <div className="algo-callout"><strong>{t(L("Типичная ошибка", "Common mistake", "Жиі қате"))}</strong><p>{t(lessonDetails[unit].trap)}</p></div>
+          <ol className="list-decimal space-y-2 pl-5">{lessonDetails[unit]?.steps.map((step, index) => <li key={index}>{t(step)}</li>)}</ol>
+          <div className="algo-callout"><strong>{t(L("Типичная ошибка", "Common mistake", "Жиі қате"))}</strong><p>{lessonDetails[unit] && t(lessonDetails[unit].trap)}</p></div>
           <details className="rounded-lg border border-line p-3">
             <summary className="cursor-pointer font-semibold">{t(L("Ответ для самопроверки", "Self-check answer", "Өзін тексеру жауабы"))}</summary>
-            <p className="mt-2">{t(lessonDetails[unit].expected)}</p>
+            <p className="mt-2">{lessonDetails[unit] && t(lessonDetails[unit].expected)}</p>
           </details>
-        </section>
+        </section>}
           <div className="algo-callout">
             <strong>
               {t(L("Попробуй сам", "Try it yourself", "Өзің байқап көр"))}

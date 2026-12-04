@@ -70,10 +70,16 @@ export default function AlgorithmLab() {
     reset();
   };
 
+  const largest = Math.max(1, ...values.filter(Number.isFinite).map(Math.abs));
+
   function lane(name: Algorithm, step: Step, total: number, done: boolean) {
     return (
       <article className="algo-card algo-lane" key={name}>
         <h3>{t(names[name])}</h3>
+        <div className="enkodra-trace-bars" aria-hidden="true">
+          {step.values.map((value, i) => <i key={i} data-active={step.active.includes(i)}
+            data-found={step.found === i} style={{ height: `${12 + 86 * Math.abs(value) / largest}%` }}/>)}
+        </div>
         <div className="algo-cells" aria-label={step.values.join(", ")}>
           {step.values.map((n, i) => (
             <span
@@ -222,6 +228,11 @@ export default function AlgorithmLab() {
             )}
           </div>
           <div className="algo-row">
+            <label className="flex min-w-44 flex-1 items-center gap-3">
+              {t(L("Шаг", "Step", "Қадам"))} {index}/{last}
+              <input type="range" min={0} max={last} value={index} className="w-full accent-accent"
+                onChange={event => { setPlaying(false); setIndex(Number(event.target.value)); }}/>
+            </label>
             <button
               disabled={index === 0}
               onClick={() => {

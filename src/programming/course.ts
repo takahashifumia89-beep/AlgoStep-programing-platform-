@@ -1,3 +1,4 @@
+import { extraTracks, extensionExamples } from './moreTracks';
 import { L } from "./locale";
 
 export const units = [
@@ -48,9 +49,11 @@ export const units = [
       "[-1, 0, 3, 3] тізімін қадамдап сана. Содан соң тек оң сандар саналатындай шартты өзгерт.",
     ),
   },
+  {name:L("Функции и возврат", "Functions and return values", "Функциялар және қайтарым"), explanation:L("Параметр получает аргумент вызова. Возвращаемое значение можно использовать в другом выражении.", "A parameter receives the argument. A returned value can be reused in another expression.", "Параметр аргументті алады. Қайтарылған мәнді басқа өрнекте қолдануға болады."), exercise:L("Вызови функцию с −3, 0 и 4. Подставь результат в сумму.", "Call the function with −3, 0 and 4. Use a returned value in a sum.", "Функцияны −3, 0 және 4 мәндерімен шақыр. Нәтижені қосындыға қой.")},
+  {name:L("Строки и преобразования", "Strings and transformations", "Жолдар және түрлендіру"), explanation:L("Строка хранит текст. Операция верхнего регистра возвращает или записывает преобразованный текст в зависимости от языка.", "A string holds text. Uppercasing returns or writes the transformed text, depending on the language.", "Жол мәтінді сақтайды. Бас әріпке түрлендіру тілге байланысты нәтижені қайтарады немесе жазады."), exercise:L("Проверь слова code, Mix и пустую строку.", "Try code, Mix and the empty string.", "code, Mix және бос жолды тексер.")},
 ] as const;
 
-export const tracks = [
+const originalTracks = [
   {
     name: "Java",
     source: "dev.java Learn",
@@ -122,6 +125,11 @@ export const tracks = [
     ],
   },
 ] as const;
+
+export const tracks = [
+  ...originalTracks.map((track, i) => ({ ...track, code: [...track.code, ...extensionExamples[i]] })),
+  ...extraTracks.map(([name, url, ...code]) => ({ name, url, source: name + " · docs", code })),
+];
 
 export const skills = [
   L("Чтение кода", "Code tracing", "Кодты талдау"),
