@@ -1,0 +1,16 @@
+name = "algostep"
+main = "worker/index.ts"
+compatibility_date = "2026-12-04"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "algostep-db"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
