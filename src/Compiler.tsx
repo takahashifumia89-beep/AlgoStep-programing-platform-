@@ -42,13 +42,13 @@ export default function Compiler({ locale, dark, onMentor, mentor, mentorOpen }:
       event.preventDefault()
       event.currentTarget.querySelector<HTMLButtonElement>('[data-run-code]:not(:disabled)')?.click()
     }
-  }} className="min-w-0 space-y-5">
+  }} className="min-w-0 space-y-3">
     <SectionHeading kind="compiler" title={text('Compiler', 'Компилятор', 'Компилятор')}/>
     <p className={muted}>{text('Run Python, JavaScript, TypeScript, Lua, SQL or CoffeeScript in your browser. Start with the example or enter your own code and input.', 'Запускай Python, JavaScript, TypeScript, Lua, SQL и CoffeeScript прямо в браузере. Начни с примера или введи свой код и данные.', 'Python, JavaScript, TypeScript, Lua, SQL және CoffeeScript кодын браузерде іске қос. Мысалдан баста немесе өз кодың мен дерегіңді енгіз.')}</p>
     {language === 'typescript' && <p className={muted}>{text('TypeScript syntax is converted to JavaScript. The runner does not perform static type checking.', 'Синтаксис TypeScript преобразуется в JavaScript. Статическая проверка типов здесь не выполняется.', 'TypeScript синтаксисі JavaScript-ке түрленеді. Статикалық тип тексерісі орындалмайды.')}</p>}
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
     <section className={`${panel} min-w-0 overflow-hidden`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <span className="flex items-center gap-2 font-mono"><Code2 size={18}/>{file}</span>
         <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={() => {

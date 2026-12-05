@@ -19,7 +19,7 @@ export default function SectionHeading({ kind, title, level = 1 }: {
   const Heading = level === 1 ? 'h1' : 'h2'
   return <div className="section-heading" data-kind={kind}>
     <span className="section-heading-icon" aria-hidden="true"><Icon size={22}/></span>
-    <Heading className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</Heading>
+    <Heading className="text-xl font-bold tracking-tight sm:text-2xl">{title}</Heading>
     <svg viewBox="0 0 162 142" fill="none" className="section-motif" aria-hidden="true" focusable="false">
       <path d="M0 111h19l9-9m80-75 14-14h40M101 128h61" stroke="currentColor" strokeWidth="1" strokeDasharray="4 5"/>
       <path d={motif} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>

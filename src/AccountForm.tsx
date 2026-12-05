@@ -38,13 +38,13 @@ export default function AccountForm({ register, locale, onSuccess, onSwitch }: {
     }
   }
 
-  return <main className="mx-auto grid min-h-[70vh] max-w-lg items-center px-5 py-12">
-    <section className={`${panel} p-6 sm:p-9`}>
+  return <main className="mx-auto grid max-w-lg px-3 py-5 sm:px-5">
+    <section className={`${panel} p-4 sm:p-5`}>
       <SectionHeading kind="account" title={title}/>
       <p className={`mt-3 ${muted}`}>{register
         ? text('Choose a username to save your lessons and results. No email needed.', 'Придумайте логин, чтобы сохранять уроки и результаты. Почта не нужна.', 'Сабақтар мен нәтижелерді сақтау үшін логин таңдаңыз. Электрондық пошта қажет емес.')
         : text('Continue learning and review your results.', 'Продолжайте обучение и смотрите свои результаты.', 'Оқуды жалғастырып, нәтижелеріңізді қараңыз.')}</p>
-      <form className="mt-6 space-y-4" onSubmit={submit}>
+      <form className="mt-4 space-y-3" onSubmit={submit}>
         <label className="block space-y-1 text-sm">
           <span>{text('Username', 'Логин', 'Логин')}</span>
           <input name="username" className={`${field} w-full`} autoComplete="username" autoCapitalize="none" spellCheck={false}

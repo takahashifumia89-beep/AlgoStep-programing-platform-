@@ -71,13 +71,13 @@
 
 body { background: var(--site-page); color: var(--site-ink); }
 .site-shell { min-height: calc(100dvh - 133px); }
-.work-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(1rem,3vw,2.5rem); }
-.work-rail { display: flex; gap: .35rem; flex-wrap: wrap; align-content: start; padding-bottom: .8rem; border-bottom: 1px solid var(--site-line); }
-.work-rail > :where(a,button) { display: inline-flex; align-items: center; text-align: start; justify-content: flex-start; }
+.work-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(.65rem,1.4vw,1.25rem); }
+.work-rail { display: flex; gap: .35rem; flex-wrap: wrap; align-content: start; padding-bottom: .4rem; border-bottom: 1px solid var(--site-line); }
+.work-rail > :where(a,button) { display: inline-flex; align-items: center; text-align: start; justify-content: flex-start; padding-inline: .55rem; gap: .4rem; }
 .work-rail [aria-current="page"] { color: var(--site-accent); background: var(--site-selected); border-color: var(--site-line); }
 @media (min-width: 900px) {
-  .work-layout { grid-template-columns: 208px minmax(0,1fr); }
-  .work-rail { position: sticky; top: 1rem; display: grid; grid-auto-rows: min-content; align-self: start; padding: 0 .85rem 0 0; border-bottom: 0; border-right: 1px solid var(--site-line); }
+  .work-layout { grid-template-columns: 180px minmax(0,1fr); }
+  .work-rail { position: sticky; top: 1rem; display: grid; grid-auto-rows: min-content; align-self: start; padding: 0 .5rem 0 0; border-bottom: 0; border-right: 1px solid var(--site-line); }
 }
 
 .enkodra-hero {
@@ -141,7 +141,7 @@ body { background: var(--site-page); color: var(--site-ink); }
 .enkodra-comparison dt { font-size:.76rem; color:var(--site-muted); }
 @media (max-width: 640px) { .enkodra-demo { transform:none; } }
 
-.enkodra-demo-stage { position: relative; isolation: isolate; padding-block: 1rem; }
+.enkodra-demo-stage { position: relative; isolation: isolate; padding-block: .35rem; }
 .enkodra-circuit {
   position: absolute; z-index: -1; pointer-events: none;
   inset: -22% auto auto -12%; width: 125%; height: 148%;
@@ -166,7 +166,7 @@ body { background: var(--site-page); color: var(--site-ink); }
   opacity:.2; pointer-events:none;
 }
 .enkodra-feature-icon {
-  display:grid; place-items:center; width:2.7rem; height:2.7rem; margin-bottom:.9rem; border-radius:.85rem;
+  display:grid; place-items:center; width:2.7rem; height:2.7rem; margin-bottom:.45rem; border-radius:.85rem;
   color:var(--decoration); background:color-mix(in srgb, var(--decoration) 14%, var(--site-surface));
 }
 .enkodra-rail-icon {
@@ -187,8 +187,8 @@ body { background: var(--site-page); color: var(--site-ink); }
 .section-heading {
   --section-accent: var(--site-accent);
   position: relative; isolation: isolate; overflow: hidden;
-  display: flex; align-items: center; gap: .85rem; min-height: 5.3rem;
-  padding: .85rem clamp(.85rem, 3vw, 1.35rem);
+  display: flex; align-items: center; gap: .6rem; min-height: 3.75rem;
+  padding: .45rem clamp(.55rem, 2vw, .9rem);
   border: 1px solid var(--site-line); border-radius: 1.25rem;
   background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--section-accent) 12%, transparent), transparent 56%), var(--site-surface);
 }
@@ -196,7 +196,7 @@ body { background: var(--site-page); color: var(--site-ink); }
   --section-accent: var(--site-caution);
 }
 .section-heading-icon {
-  display:grid; place-items:center; flex:none; width:2.65rem; height:2.65rem; border-radius:.85rem;
+  display:grid; place-items:center; flex:none; width:2rem; height:2rem; border-radius:.85rem;
   color:var(--section-accent); background:color-mix(in srgb, var(--section-accent) 14%, var(--site-surface));
 }
 .section-motif {
@@ -206,7 +206,6 @@ body { background: var(--site-page); color: var(--site-ink); }
 }
 @keyframes section-motif-in { from { opacity:0; transform:translateX(8px); } }
 @media (max-width:480px) {
-  .section-heading { min-height:4.4rem; }
   .section-motif { opacity:.13; inset-inline-end:-.65rem; }
 }
 @media (prefers-reduced-motion: reduce) {

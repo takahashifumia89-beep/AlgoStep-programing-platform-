@@ -34,14 +34,14 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
   ] as const
   return <main>
     <section className="enkodra-hero border-b border-line">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:px-10 lg:py-18">
+      <div className="mx-auto grid max-w-7xl items-center gap-5 px-3 py-6 sm:px-5 lg:grid-cols-[1.1fr_0.9fr] lg:py-9">
         <div>
           <h1 className="relative max-w-3xl text-[clamp(2.45rem,6vw,5rem)] font-extrabold leading-[1.02] tracking-tight">
             {text('Learn algorithms', 'Изучайте алгоритмы', 'Алгоритмдерді үйреніңіз')}<br/>
             <span className="text-[#c5f681]">{text('by solving problems', 'решая задачи', 'есеп шығару арқылы')}</span>
           </h1>
-          <p className={`mt-6 max-w-xl text-lg leading-relaxed text-[#deebdf]`}>{text('A course for beginners who want to understand how code works. Study a short lesson, check yourself, then try the same idea in code.', 'Курс для тех, кто начинает программировать и хочет понимать, как работает код. Разберите короткий урок, проверьте себя и примените идею в задаче.', 'Кодтың қалай жұмыс істейтінін түсінгісі келетін бастаушыларға арналған курс. Қысқа сабақ оқып, біліміңізді тексеріп, идеяны есепте қолданыңыз.')}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <p className={`mt-3 max-w-xl text-lg leading-relaxed text-[#deebdf]`}>{text('A course for beginners who want to understand how code works. Study a short lesson, check yourself, then try the same idea in code.', 'Курс для тех, кто начинает программировать и хочет понимать, как работает код. Разберите короткий урок, проверьте себя и примените идею в задаче.', 'Кодтың қалай жұмыс істейтінін түсінгісі келетін бастаушыларға арналған курс. Қысқа сабақ оқып, біліміңізді тексеріп, идеяны есепте қолданыңыз.')}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
             <button className={primary} onClick={onStart}>{text('Open the course', 'Открыть курс', 'Курсты ашу')}<ArrowRight size={17}/></button>
             <button className={btn} onClick={onLogin}>{signedIn ? text('Dashboard', 'Кабинет', 'Кабинет') : text('Sign in', 'Войти', 'Кіру')}</button>
           </div>
@@ -56,7 +56,7 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
               <span className="font-mono text-xs text-accent">Python</span>
             </span>
           </div>
-          <div className="space-y-4 p-5">
+          <div className="space-y-3 p-4">
             <h2 className="text-xl font-bold">{text('Sum of two numbers', 'Сумма двух чисел', 'Екі санның қосындысы')}</h2>
             <pre className="overflow-auto rounded-xl bg-surface p-4 text-sm leading-7 text-positive"><code>{'a, b = map(int, input().split())\nprint(a + b)'}</code></pre>
             <div className="grid grid-cols-2 gap-4 font-mono text-sm">
@@ -68,12 +68,12 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
       </div>
       </div>
     </section>
-    <section id="course" className="mx-auto max-w-7xl space-y-6 px-5 py-12 lg:px-10">
+    <section id="course" className="mx-auto max-w-7xl space-y-3 px-3 py-5 sm:px-5">
       <div>
         <h2 className="text-3xl font-bold">{text('What you will do', 'Что вас ждёт на курсе', 'Курста не істейсіз')}</h2>
         <p className={muted}>{text('14 languages and 70 lessons. Start without an account.', '14 языков и 70 уроков. Начни без регистрации.', '14 тіл және 70 сабақ. Тіркеусіз баста.')}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{sections.map(([Icon, heading, description], index) => <article className={`${panel} enkodra-course-card p-5`} data-tone={index % 2 ? "warm" : "green"} key={heading}>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{sections.map(([Icon, heading, description], index) => <article className={`${panel} enkodra-course-card p-4`} data-tone={index % 2 ? "warm" : "green"} key={heading}>
         <span className="enkodra-feature-icon" aria-hidden="true"><Icon size={23}/></span><h3 className="font-bold">{heading}</h3><p className={`mt-2 text-sm leading-relaxed ${muted}`}>{description}</p>
       </article>)}</div>
     </section>

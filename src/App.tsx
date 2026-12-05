@@ -108,7 +108,7 @@ export default function App() {
 
   return <div className="enkodra-site min-h-screen bg-page text-ink">
     <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-10">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-5">
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2.5 text-xl font-extrabold">
           <span className="grid size-9 place-items-center rounded-2xl bg-accent text-on-accent"><Code2 size={20}/></span>
           <span>En<span className="text-accent">kodra</span></span>
@@ -134,7 +134,7 @@ export default function App() {
       </div>
     </header>
     {!!sessionError && <p className="mx-auto max-w-7xl px-5 py-3 text-danger" role="alert">{apiError(sessionError, locale)}</p>}
-    {workspace && <div className="work-layout site-shell mx-auto max-w-7xl px-5 py-8 lg:px-10">
+    {workspace && <div className="work-layout site-shell mx-auto max-w-7xl px-3 py-3 sm:px-5 sm:py-4">
       <nav className="work-rail" aria-label={text('Workspace sections', 'Разделы Enkodra', 'Enkodra бөлімдері')}>
         {workspaceItems.map(([id, Icon, label]) => <button className={btn} key={id}
           aria-current={workspace === id ? 'page' : undefined} onClick={() => openPage(id)}>
@@ -173,7 +173,7 @@ export default function App() {
     </div>}
     {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
-    <footer className={`mx-auto max-w-7xl border-t border-line px-5 py-5 text-sm lg:px-10 ${muted}`}>
+    <footer className={`mx-auto max-w-7xl border-t border-line px-3 py-3 text-sm sm:px-5 ${muted}`}>
       Enkodra · {text('Programming and algorithms', 'Программирование и алгоритмы', 'Бағдарламалау және алгоритмдер')}
     </footer>
   </div>

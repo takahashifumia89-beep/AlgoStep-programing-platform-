@@ -45,7 +45,7 @@ export default function ProgrammingPage({ userId, locale, page, view, onSection,
         {importGuest && <button onClick={importGuest}>{t(L("Перенести гостевой прогресс в аккаунт", "Import guest progress into this account", "Қонақ прогресін тіркелгіге көшіру"))}</button>}
         <details className="algo-card">
           <summary className="cursor-pointer font-semibold">{t(L("Обновить оценку навыков", "Update skill scores", "Дағды бағасын жаңарту"))}</summary>
-          <div className="mt-4 space-y-4">
+          <div className="mt-3 space-y-3">
             <Diagnostic onComplete={value => record({ kind: "assessment", value })} onResults={() => navigate("skills")}/>
             <Practice onComplete={value => record({ kind: "practice", value })}/>
           </div>
