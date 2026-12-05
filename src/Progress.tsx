@@ -1,4 +1,5 @@
 import { Award, BookOpen, Flame, Gauge, Target, Trophy } from 'lucide-react'
+import { learnerLevel } from "./level"
 import { btn, muted, panel, primary } from './ui'
 import { topicName, tr } from './contentLocales'
 import type { QuizAttempt } from './accountApi'
@@ -24,8 +25,7 @@ export default function Progress({completed,checked,days,quizzes,onLearn,onPract
   completed:string[];checked:number[];days:string[];quizzes:QuizAttempt[];onLearn:()=>void;onPractice:()=>void;locale:number
 }) {
   const text=(en:string,ru:string,kk:string)=>tr(locale,en,ru,kk)
-  const xp=completed.length*50
-  const rank=Math.floor(xp/200)+1
+  const { xp, rank } = learnerLevel(completed.length)
   const streak=getStreak(days)
   const badges=[
     [text('First Step','Первый шаг','Алғашқы қадам'),text('Complete a lesson','Пройдите урок','Бір сабақты аяқтаңыз'),completed.length>=1],

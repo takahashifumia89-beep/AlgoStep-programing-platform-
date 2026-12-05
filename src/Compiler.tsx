@@ -9,6 +9,8 @@ import { btn, field, muted, panel, readLocal, writeLocal } from './ui'
 
 const Editor = lazy(() => import('./CodeEditor'))
 const starter = {
+  sql: 'SELECT name, score FROM practice WHERE score >= 80 ORDER BY score DESC;',
+  coffeescript: 'numbers = readLine().trim().split(/\\s+/).map(Number)\nconsole.log(numbers[0] + numbers[1])\n',
   typescript: 'const [a, b]: number[] = readLine().trim().split(/\\s+/).map(Number);\nconsole.log(a + b);\n',
   lua: 'local a, b = readLine():match("(%S+)%s+(%S+)")\nprint(tonumber(a) + tonumber(b))\n',
   python: 'a, b = map(int, input().split())\nprint(a + b)\n',
@@ -25,7 +27,7 @@ export default function Compiler({ locale, dark, onMentor, mentor, mentorOpen }:
   const mentorPanel = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (mentorOpen && mentorPanel.current) mentorPanel.current.open = true }, [mentorOpen])
   const [copyStatus, setCopyStatus] = useState('')
-  const file = { python: 'main.py', javascript: 'main.js', typescript: 'main.ts', lua: 'main.lua' }[language]
+  const file = { python: 'main.py', javascript: 'main.js', typescript: 'main.ts', lua: 'main.lua', sql: 'main.sql', coffeescript: 'main.coffee' }[language]
   const label = text('Code editor', 'Редактор кода', 'Код редакторы')
   const loading = text('Loading editor…', 'Загрузка редактора…', 'Редактор жүктелуде…')
 
@@ -42,7 +44,7 @@ export default function Compiler({ locale, dark, onMentor, mentor, mentorOpen }:
     }
   }} className="min-w-0 space-y-5">
     <SectionHeading kind="compiler" title={text('Compiler', 'Компилятор', 'Компилятор')}/>
-    <p className={muted}>{text('Run Python, JavaScript, TypeScript and Lua in your browser. Start with the example or enter your own code and input.', 'Запускай Python, JavaScript, TypeScript и Lua прямо в браузере. Начни с примера или введи свой код и данные.', 'Python, JavaScript, TypeScript және Lua кодын браузерде іске қос. Мысалдан баста немесе өз кодың мен дерегіңді енгіз.')}</p>
+    <p className={muted}>{text('Run Python, JavaScript, TypeScript, Lua, SQL or CoffeeScript in your browser. Start with the example or enter your own code and input.', 'Запускай Python, JavaScript, TypeScript, Lua, SQL и CoffeeScript прямо в браузере. Начни с примера или введи свой код и данные.', 'Python, JavaScript, TypeScript, Lua, SQL және CoffeeScript кодын браузерде іске қос. Мысалдан баста немесе өз кодың мен дерегіңді енгіз.')}</p>
     {language === 'typescript' && <p className={muted}>{text('TypeScript syntax is converted to JavaScript. The runner does not perform static type checking.', 'Синтаксис TypeScript преобразуется в JavaScript. Статическая проверка типов здесь не выполняется.', 'TypeScript синтаксисі JavaScript-ке түрленеді. Статикалық тип тексерісі орындалмайды.')}</p>}
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
     <section className={`${panel} min-w-0 overflow-hidden`}>
@@ -57,16 +59,16 @@ export default function Compiler({ locale, dark, onMentor, mentor, mentorOpen }:
         }}><RotateCcw size={15}/>{text('Reset', 'Сбросить', 'Қалпына келтіру')}</button>
         <select className={field} aria-label={text('Programming language', 'Язык программирования', 'Бағдарламалау тілі')}
           value={language} onChange={event => setLanguage(event.target.value as RunnableLanguage)}>
-          <option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="lua">Lua</option>
+          <option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="lua">Lua</option><option value="sql">SQL (SQLite)</option><option value="coffeescript">CoffeeScript</option>
         </select>
         </div>
         {copyStatus && <span role="status">{copyStatus}</span>}
       </div>
       <Suspense fallback={<p className="p-5">{loading}</p>}>
-        <Editor key={language} file={`file:///algostep/compiler/${file}`} language={language} value={code} dark={dark} label={label} loading={loading}
+        <Editor key={language} file={`file:///algostep/compiler/${file}`} language={language === 'coffeescript' ? 'coffee' : language} value={code} dark={dark} label={label} loading={loading}
           onChange={save} />
       </Suspense>
-      <CodeRunner key={language} language={language} code={code} locale={locale} sample="3 5"
+      <CodeRunner key={language} language={language} code={code} locale={locale} sample={language === 'sql' ? "CREATE TABLE practice(name TEXT, score INTEGER);\nINSERT INTO practice VALUES ('Ada', 95), ('Grace', 78), ('Lin', 88);" : '3 5'}
         onMentor={result => onMentor({ code: code.slice(0, 4000), failure: `${language}: ${result.status}\n${result.detail ?? ''}\n${result.output}`.slice(0, 800) })}/>
     </section>
     <details ref={mentorPanel} open className={`${panel} p-4`}>

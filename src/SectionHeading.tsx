@@ -1,4 +1,4 @@
-import { BookOpen, Bot, ChartNoAxesColumn, ClipboardCheck, Code2, GitCompareArrows, KeyRound, Terminal } from 'lucide-react'
+import { BookOpen, Bot, ChartNoAxesColumn, ClipboardCheck, Code2, GitCompareArrows, KeyRound, Terminal, UserRound } from 'lucide-react'
 
 const designs = {
   lessons: [BookOpen, 'M30 42h48v67H30zM78 42h48v67H78M42 59h24m-24 12h24m24-12h24m-24 12h24'],
@@ -8,6 +8,7 @@ const designs = {
   skills: [ChartNoAxesColumn, 'M32 102l30-29 21 13 42-47m-18 0h18v18M32 112h99M33 25v87'],
   compiler: [Terminal, 'M24 38h114v74H24zM24 53h114M43 69l12 10-12 10m22 0h25'],
   mentor: [Bot, 'M44 48h78v55H44zM83 29v19M70 70h-6m38 0h-6m-22 17h18M34 63v25m98-25v25'],
+  profile: [UserRound, 'M81 37a17 17 0 1 1 0 34 17 17 0 1 1 0-34zM43 113v-8a38 38 0 0 1 76 0v8z'],
   account: [KeyRound, 'M57 63a19 19 0 1 1 19 19H60l-11 12H31v-15l17-17z'],
 } as const
 

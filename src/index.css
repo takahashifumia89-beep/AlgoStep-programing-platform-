@@ -212,3 +212,12 @@ body { background: var(--site-page); color: var(--site-ink); }
 @media (prefers-reduced-motion: reduce) {
   .section-motif { animation:none; }
 }
+
+.enkodra-site {
+  background:
+    radial-gradient(ellipse 34rem 28rem at 100% 12rem, color-mix(in srgb,var(--site-accent) 8%,transparent), transparent 82%),
+    radial-gradient(ellipse 30rem 26rem at 0% 42rem, color-mix(in srgb,var(--site-caution) 8%,transparent), transparent 85%),
+    radial-gradient(circle, color-mix(in srgb,var(--site-accent) 23%,transparent) 1px, transparent 1.25px) 0 0 / 26px 26px,
+    var(--site-page);
+}
+.enkodra-site footer { background:color-mix(in srgb,var(--site-page) 90%,transparent); }

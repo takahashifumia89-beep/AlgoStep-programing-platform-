@@ -1,12 +1,13 @@
 import { getQuickJS, shouldInterruptAfterDeadline } from 'quickjs-emscripten'
+import { compile } from 'coffeescript/lib/coffeescript-browser-compiler-modern/coffeescript.js'
 import { transform } from 'sucrase'
 import type { RunResult } from './runCode'
 
 self.onmessage = async ({ data }: MessageEvent<{ source: string; input: string; language: string }>) => {
   let source = data.source
-  if (data.language === 'typescript') {
+  if (data.language === 'typescript' || data.language === 'coffeescript') {
     try {
-      source = transform(source, { transforms: ['typescript'] }).code
+      source = data.language === 'coffeescript' ? compile(source, { bare: true }) : transform(source, { transforms: ['typescript'] }).code
     } catch (error) {
       self.postMessage({ status: 'error', output: '', detail: String(error).slice(0, 2500) })
       return
@@ -48,7 +49,7 @@ self.onmessage = async ({ data }: MessageEvent<{ source: string; input: string; 
         })();
         delete globalThis.__write;
       `, 'algostep.js')).dispose()
-      const evaluation = vm.evalCode(source, data.language === 'typescript' ? 'main.ts' : 'main.js')
+      const evaluation = vm.evalCode(source, data.language === 'typescript' ? 'main.ts' : data.language === 'coffeescript' ? 'main.coffee' : 'main.js')
       if (evaluation.error) {
         const error = vm.dump(evaluation.error)
         evaluation.error.dispose()

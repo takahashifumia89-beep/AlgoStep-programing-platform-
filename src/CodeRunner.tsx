@@ -96,7 +96,7 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
   }[result.status]
 
   return <section className="space-y-3 border-y border-line px-4 py-3">
-    <label className="block text-sm font-semibold" htmlFor="runner-input">{text('Program input', 'Входные данные', 'Бағдарлама кірісі')}</label>
+    <label className="block text-sm font-semibold" htmlFor="runner-input">{language === 'sql' ? text('Database setup SQL', 'SQL для подготовки базы', 'Дерекқорды дайындау SQL-і') : text('Program input', 'Входные данные', 'Бағдарлама кірісі')}</label>
     <textarea id="runner-input" className={`${field} block w-full p-2 font-mono`} rows={2} value={input}
       maxLength={4 * 1024 * 1024} onChange={event => { setInput(event.target.value); setResult(undefined) }} disabled={running} />
     <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +111,8 @@ export default function CodeRunner({ language, code, sample, expected, locale, o
         {expected === undefined ? text('Reset input', 'Сбросить ввод', 'Кірісті қалпына келтіру') : text('Use sample input', 'Ввод из примера', 'Мысал кірісін қолдану')}
       </button>
     </div>
-    <p className={`text-xs ${muted}`}>{language === 'javascript' || language === 'typescript'
+    <p className={`text-xs ${muted}`}>{language === 'sql' ? text('SQLite creates a temporary database for each run. Result rows appear below.', 'SQLite создаёт временную базу на каждый запуск. Строки результата появятся ниже.', 'Әр іске қосқанда SQLite уақытша дерекқор жасайды. Нәтиже жолдары төменде шығады.')
+      : language === 'javascript' || language === 'typescript' || language === 'coffeescript'
       ? text('Read input with readLine() or stdin. Print with console.log().', 'Ввод через readLine() или stdin. Вывод через console.log().', 'Кіріс үшін readLine() не stdin, шығыс үшін console.log() қолданыңыз.')
       : language === 'lua'
         ? text('Read input with readLine(). Print with print().', 'Ввод через readLine(). Вывод через print().', 'Кіріс үшін readLine(), шығыс үшін print() қолданыңыз.')

@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import 'monaco-editor/languages/definitions/sql/register.js'
+import 'monaco-editor/languages/definitions/coffee/register.js'
 
 import Editor, { loader } from '@monaco-editor/react'
 import type * as Monaco from 'monaco-editor'

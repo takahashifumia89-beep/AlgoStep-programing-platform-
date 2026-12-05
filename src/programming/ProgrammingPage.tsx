@@ -8,6 +8,7 @@ import { workspaceItems, type CoursePage } from "../workspaceNavigation";
 import { field, readLocal, writeLocal } from "../ui";
 import { L, useLocale } from "./locale";
 import AlgorithmLab from "./AlgorithmLab";
+import { Diagnostic, Practice } from "./SkillAssessment";
 import LanguageQuiz from "./LanguageQuiz";
 import { skills, trackNotes, tracks, units } from "./course";
 import { lessonDetails } from "./lessonDetails";
@@ -42,6 +43,13 @@ export default function ProgrammingPage({ userId, locale, page, view, onSection,
       {page === "skills" && <>
         {ready && <SkillMap progress={progress} signedIn={!!userId}/>}
         {importGuest && <button onClick={importGuest}>{t(L("Перенести гостевой прогресс в аккаунт", "Import guest progress into this account", "Қонақ прогресін тіркелгіге көшіру"))}</button>}
+        <details className="algo-card">
+          <summary className="cursor-pointer font-semibold">{t(L("Обновить оценку навыков", "Update skill scores", "Дағды бағасын жаңарту"))}</summary>
+          <div className="mt-4 space-y-4">
+            <Diagnostic onComplete={value => record({ kind: "assessment", value })} onResults={() => navigate("skills")}/>
+            <Practice onComplete={value => record({ kind: "practice", value })}/>
+          </div>
+        </details>
         {userId && renderWorkshop("progress")}
       </>}
       {page === "lessons" && <>
@@ -191,8 +199,8 @@ function SkillMap({ progress, signedIn }: { progress: Progress; signedIn: boolea
   return (
     <div className="algo-stack">
       <p className="algo-subtle">{signedIn ? t(L("Прогресс курса сохраняется в аккаунте.", "Course progress is saved to your account.", "Курс прогресі тіркелгіде сақталады.")) : t(L("Гостевой прогресс хранится в этом браузере.", "Guest progress stays in this browser.", "Қонақ прогресі осы браузерде сақталады."))}</p>
-      {(progress.assessment || progress.practice.length > 0) && <>
-      <p className="algo-subtle">{t(L("Архив результатов общей диагностики и упражнений.", "Past general diagnostic and exercise results.", "Жалпы диагностика мен жаттығулардың мұрағаты."))}</p>
+      <>
+      <p className="algo-subtle">{t(L("Оценка навыка: 60% за диагностику, 40% за практическое задание.", "Skill score: 60% diagnostic, 40% practical exercise.", "Дағды бағасы: 60% диагностика, 40% тәжірибелік тапсырма."))}</p>
       <div className="algo-grid three">
         {skills.map((skill, index) => {
           const assessment = progress.assessment?.[index];
@@ -228,7 +236,7 @@ function SkillMap({ progress, signedIn }: { progress: Progress; signedIn: boolea
           );
         })}
       </div>
-      </>}
+      </>
       <p>
         {t(
           L(

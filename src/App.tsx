@@ -13,6 +13,7 @@ import Home from './Home'
 import { cabinetRoutes, protectedRoutes, pathFor, routeFrom, type Route } from './routes'
 import { btn, muted, primary, readLocal, writeLocal } from './ui'
 
+const Profile = lazy(() => import('./Profile'))
 const Compiler = lazy(() => import('./Compiler'))
 const MentorChat = lazy(() => import('./MentorChat'))
 const ProgrammingPage = lazy(() => import('./programming/ProgrammingPage'))
@@ -72,7 +73,7 @@ export default function App() {
   }
 
   function openPage(page: WorkspacePage) {
-    if (page === 'compiler') go(page)
+    if (page === 'compiler' || page === 'profile') go(page)
     else go('programming', page === 'lessons' ? '' : '?section=' + page)
   }
 
@@ -105,7 +106,7 @@ export default function App() {
     go(destination ?? (isPublic ? 'cabinet' : route))
   }
 
-  return <div className="min-h-screen bg-page text-ink">
+  return <div className="enkodra-site min-h-screen bg-page text-ink">
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-10">
         <button onClick={() => go('home')} className="flex min-h-11 items-center gap-2.5 text-xl font-extrabold">
@@ -142,7 +143,11 @@ export default function App() {
       </nav>
       <div className="min-w-0">
         <Suspense fallback={<p role="status" className="p-5">{text('Loading…', 'Загрузка…', 'Жүктелуде…')}</p>}>
-          {workspace === 'compiler'
+          {workspace === 'profile'
+            ? user ? <Profile key={user.id} user={user} locale={locale} onResults={() => openPage('skills')}/>
+              : user === null ? <AccountForm register={false} locale={locale} onSuccess={signedIn} onSwitch={() => go('register', '?next=%2Fprofile')}/>
+              : <p role="status">{text('Loading account…', 'Загрузка аккаунта…', 'Тіркелгі жүктелуде…')}</p>
+            : workspace === 'compiler'
             ? <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor} mentorOpen={route === 'mentor'}
                 mentor={user ? <MentorChat key={mentorContext?.code ?? 'chat'} locale={locale} context={mentorContext}/>
                   : <section className="space-y-3">
