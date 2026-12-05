@@ -226,3 +226,14 @@
 }
 
 .algo-content button, .algo-content .algo-row a { border-radius: 999px; }
+
+.enkodra-track-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .55rem;
+}
+@media (min-width: 640px) {
+  .enkodra-track-progress { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.enkodra-lesson { border-block-start: 3px solid var(--site-accent); }

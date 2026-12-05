@@ -171,7 +171,7 @@ export default function App() {
         </Suspense>
       </div>
     </div>}
-    {route === 'home' && <Home locale={locale} signedIn={!!user} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
+    {route === 'home' && <Home locale={locale} signedIn={!!user} onSection={openPage} onStart={() => go('programming')} onLogin={() => go(user ? 'cabinet' : 'login')}/>}
     {(route === 'register' || route === 'login') && <AccountForm key={route} register={route === 'register'} locale={locale} onSuccess={signedIn} onSwitch={() => go(route === 'register' ? 'login' : 'register', location.search)}/>}
     <footer className={`mx-auto max-w-7xl border-t border-line px-3 py-3 text-sm sm:px-5 ${muted}`}>
       Enkodra · {text('Programming and algorithms', 'Программирование и алгоритмы', 'Бағдарламалау және алгоритмдер')}

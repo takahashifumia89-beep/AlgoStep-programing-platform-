@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, ChartNoAxesColumn, ClipboardCheck, Code2, Play } from 'lucide-react'
+import type { CoursePage } from './workspaceNavigation'
 import { tr } from './contentLocales'
 
 import { btn, muted, panel, primary } from './ui'
@@ -22,15 +23,15 @@ function CircuitArtwork() {
   </svg>
 }
 
-export default function Home({ locale, signedIn, onStart, onLogin }: {
-  locale: number; signedIn: boolean; onStart: () => void; onLogin: () => void
+export default function Home({ locale, signedIn, onStart, onLogin, onSection }: {
+  locale: number; signedIn: boolean; onStart: () => void; onLogin: () => void; onSection: (page: CoursePage) => void
 }) {
   const text = (en: string, ru: string, kk: string) => tr(locale, en, ru, kk)
   const sections = [
-    [BookOpen, text('Study the basics', 'Разбирайте теорию', 'Теорияны меңгеріңіз'), text('Start with variables and loops, then move on to recursion, sorting, search and graphs.', 'Начните с переменных и циклов, затем переходите к рекурсии, сортировке, поиску и графам.', 'Айнымалылар мен циклдерден бастап, рекурсия, сұрыптау, іздеу және графтарға өтіңіз.')],
-    [ClipboardCheck, text('Check your knowledge', 'Проходите тесты', 'Тест тапсырыңыз'), text('Answer a question after each lesson or take the full test to see which topics need another look.', 'Отвечайте на вопрос после каждого урока или пройдите общий тест, чтобы найти темы для повторения.', 'Әр сабақтан кейін сұраққа жауап беріңіз немесе қай тақырыпты қайталау керек екенін жалпы тесттен біліңіз.')],
-    [Code2, text('Solve practice problems', 'Решайте задачи', 'Есеп шығарыңыз'), text('Read the problem, write a solution, and run JavaScript against edge cases.', 'Прочитайте условие, напишите решение и запустите JavaScript на граничных случаях.', 'Шартты оқып, шешімді жазыңыз да, JavaScript кодын шекаралық жағдайларда іске қосыңыз.')],
-    [ChartNoAxesColumn, text('See your results', 'Смотрите результаты', 'Нәтижені қараңыз'), text('Your account keeps completed lessons, checked samples and recent test scores.', 'В кабинете сохраняются пройденные уроки, сверенные примеры и результаты последних тестов.', 'Кабинетте өткен сабақтар, салыстырылған мысалдар және соңғы тест нәтижелері сақталады.')],
+    ['lessons', BookOpen, text('Study the basics', 'Разбирайте теорию', 'Теорияны меңгеріңіз'), text('Start with variables and loops, then move on to recursion, sorting, search and graphs.', 'Начните с переменных и циклов, затем переходите к рекурсии, сортировке, поиску и графам.', 'Айнымалылар мен циклдерден бастап, рекурсия, сұрыптау, іздеу және графтарға өтіңіз.')],
+    ['test', ClipboardCheck, text('Check your knowledge', 'Проходите тесты', 'Тест тапсырыңыз'), text('Answer a question after each lesson or take the full test to see which topics need another look.', 'Отвечайте на вопрос после каждого урока или пройдите общий тест, чтобы найти темы для повторения.', 'Әр сабақтан кейін сұраққа жауап беріңіз немесе қай тақырыпты қайталау керек екенін жалпы тесттен біліңіз.')],
+    ['practice', Code2, text('Solve practice problems', 'Решайте задачи', 'Есеп шығарыңыз'), text('Read the problem, write a solution, and run Python or JavaScript against edge cases.', 'Прочитайте условие, напишите решение и проверьте Python или JavaScript на граничных случаях.', 'Шартты оқып, шешімді жазыңыз да, Python немесе JavaScript кодын шекаралық жағдайларда тексеріңіз.')],
+    ['skills', ChartNoAxesColumn, text('See your results', 'Смотрите результаты', 'Нәтижені қараңыз'), text('Your account keeps completed lessons, checked samples and recent test scores.', 'В кабинете сохраняются пройденные уроки, сверенные примеры и результаты последних тестов.', 'Кабинетте өткен сабақтар, салыстырылған мысалдар және соңғы тест нәтижелері сақталады.')],
   ] as const
   return <main>
     <section className="enkodra-hero border-b border-line">
@@ -45,6 +46,15 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
             <button className={primary} onClick={onStart}>{text('Open the course', 'Открыть курс', 'Курсты ашу')}<ArrowRight size={17}/></button>
             <button className={btn} onClick={onLogin}>{signedIn ? text('Dashboard', 'Кабинет', 'Кабинет') : text('Sign in', 'Войти', 'Кіру')}</button>
           </div>
+          <dl className="enkodra-hero-stats">
+            {[
+              [400, text('Lessons', 'Уроков', 'Сабақ')],
+              [14, text('Languages', 'Языков', 'Тіл')],
+              [44, text('Quizzes', 'Теста', 'Тест')],
+            ].map(([value, label]) => <div key={value}>
+              <dt>{label}</dt><dd>{value}</dd>
+            </div>)}
+          </dl>
         </div>
         <div className="enkodra-demo-stage min-w-0">
         <CircuitArtwork/>
@@ -71,11 +81,11 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
     <section id="course" className="mx-auto max-w-7xl space-y-3 px-3 py-5 sm:px-5">
       <div>
         <h2 className="text-3xl font-bold">{text('What you will do', 'Что вас ждёт на курсе', 'Курста не істейсіз')}</h2>
-        <p className={muted}>{text('14 languages and 400 lessons. Start without an account.', '14 языков и 400 уроков. Начни без регистрации.', '14 тіл және 400 сабақ. Тіркеусіз баста.')}</p>
+        <p className={muted}>{text('Explore the course without an account.', 'Начните обучение без регистрации.', 'Тіркелмей оқуды бастаңыз.')}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{sections.map(([Icon, heading, description], index) => <article className={`${panel} enkodra-course-card p-4`} data-tone={index % 2 ? "warm" : "green"} key={heading}>
-        <span className="enkodra-feature-icon" aria-hidden="true"><Icon size={23}/></span><h3 className="font-bold">{heading}</h3><p className={`mt-2 text-sm leading-relaxed ${muted}`}>{description}</p>
-      </article>)}</div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{sections.map(([page, Icon, heading, description], index) => <button type="button" onClick={() => onSection(page)} className={`${panel} enkodra-course-card p-4 text-start`} data-tone={index % 2 ? "warm" : "green"} key={heading}>
+        <span className="enkodra-feature-icon" aria-hidden="true"><Icon size={23}/></span><span className="flex items-center justify-between gap-2 font-bold">{heading}<ArrowRight aria-hidden="true" size={16} className="shrink-0 text-accent"/></span><p className={`mt-2 text-sm leading-relaxed ${muted}`}>{description}</p>
+      </button>)}</div>
     </section>
   </main>
 }

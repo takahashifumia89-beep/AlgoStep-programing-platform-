@@ -117,6 +117,8 @@ function Lessons({
     {t(item.name)}{progress.includes(`${track}:${index}`) ? " ✓" : ""}
   </option>);
   const key = `${track}:${unit}`;
+  const completed = lessons.filter((_, index) => progress.includes(`${track}:${index}`)).length;
+  const nextIncomplete = lessons.findIndex((_, index) => !progress.includes(`${track}:${index}`));
   return (
     <div className="algo-stack">
       <p className="algo-subtle">
@@ -128,6 +130,7 @@ function Lessons({
           ),
         )}
       </p>
+      <div className="algo-card algo-stack">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1.5 text-sm font-semibold">{t(L("Язык", "Language", "Тіл"))}
           <select className={field} value={track} onChange={event => { selectTrack(Number(event.target.value)); selectUnit(0); }}>
@@ -143,10 +146,23 @@ function Lessons({
           </select>
         </label>
       </div>
-        <article className="algo-card algo-stack">
-          <h3>
-            {current.name} · {t(lesson.name)}
-          </h3>
+      <div className="enkodra-track-progress">
+        <div className="min-w-0">
+          <label htmlFor="track-progress" className="text-sm font-semibold">
+            {t(L("Изучено уроков", "Lessons studied", "Оқылған сабақтар"))} · {completed}/{lessons.length}
+          </label>
+          <progress id="track-progress" className="mt-1 block w-full" value={completed} max={lessons.length}/>
+        </div>
+        {nextIncomplete >= 0 && nextIncomplete !== unit && <button onClick={() => selectUnit(nextIncomplete)}>
+          {t(L("К первому непройденному", "Go to next unread", "Алғашқы оқылмаған сабаққа"))}
+        </button>}
+      </div>
+      </div>
+        <article className="algo-card algo-stack enkodra-lesson">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h3>{current.name} · {t(lesson.name)}</h3>
+            <span className="algo-subtle font-mono text-sm">{unit + 1} / {lessons.length}</span>
+          </div>
           <p>{t(lesson.explanation)}</p>
           <pre>
             <code>{extra?.code ?? current.code[unit]}</code>
@@ -187,6 +203,9 @@ function Lessons({
                     ),
                   )}
             </button>
+            {unit > 0 && <button onClick={() => selectUnit(unit - 1)}>
+              {t(L("Предыдущий урок", "Previous lesson", "Алдыңғы сабақ"))}
+            </button>}
             {unit < lessons.length - 1 ? (
               <button onClick={() => selectUnit(unit + 1)}>
                 {t(L("Следующий урок", "Next lesson", "Келесі сабақ"))}
