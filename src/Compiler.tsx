@@ -1,3 +1,4 @@
+import SectionHeading from './SectionHeading'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Code2, Copy, RotateCcw } from 'lucide-react'
 import CodeRunner from './CodeRunner'
@@ -40,7 +41,7 @@ export default function Compiler({ locale, dark, onMentor, mentor, mentorOpen }:
       event.currentTarget.querySelector<HTMLButtonElement>('[data-run-code]:not(:disabled)')?.click()
     }
   }} className="min-w-0 space-y-5">
-    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{text('Compiler', 'Компилятор', 'Компилятор')}</h1>
+    <SectionHeading kind="compiler" title={text('Compiler', 'Компилятор', 'Компилятор')}/>
     <p className={muted}>{text('Run Python, JavaScript, TypeScript and Lua in your browser. Start with the example or enter your own code and input.', 'Запускай Python, JavaScript, TypeScript и Lua прямо в браузере. Начни с примера или введи свой код и данные.', 'Python, JavaScript, TypeScript және Lua кодын браузерде іске қос. Мысалдан баста немесе өз кодың мен дерегіңді енгіз.')}</p>
     {language === 'typescript' && <p className={muted}>{text('TypeScript syntax is converted to JavaScript. The runner does not perform static type checking.', 'Синтаксис TypeScript преобразуется в JavaScript. Статическая проверка типов здесь не выполняется.', 'TypeScript синтаксисі JavaScript-ке түрленеді. Статикалық тип тексерісі орындалмайды.')}</p>}
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">

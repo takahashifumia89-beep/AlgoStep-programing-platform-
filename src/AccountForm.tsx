@@ -1,3 +1,4 @@
+import SectionHeading from './SectionHeading'
 import { useState, type FormEvent } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { api, apiError, type User } from './accountApi'
@@ -39,7 +40,7 @@ export default function AccountForm({ register, locale, onSuccess, onSwitch }: {
 
   return <main className="mx-auto grid min-h-[70vh] max-w-lg items-center px-5 py-12">
     <section className={`${panel} p-6 sm:p-9`}>
-      <h1 className="text-3xl font-bold">{title}</h1>
+      <SectionHeading kind="account" title={title}/>
       <p className={`mt-3 ${muted}`}>{register
         ? text('Choose a username to save your lessons and results. No email needed.', 'Придумайте логин, чтобы сохранять уроки и результаты. Почта не нужна.', 'Сабақтар мен нәтижелерді сақтау үшін логин таңдаңыз. Электрондық пошта қажет емес.')
         : text('Continue learning and review your results.', 'Продолжайте обучение и смотрите свои результаты.', 'Оқуды жалғастырып, нәтижелеріңізді қараңыз.')}</p>

@@ -1,5 +1,6 @@
+import SectionHeading from './SectionHeading'
 import { useState, type FormEvent } from 'react'
-import { Bot, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { api, ApiError, apiError } from './accountApi'
 import { tr } from './contentLocales'
 import type { MentorContext } from './mentorContext'
@@ -50,7 +51,7 @@ export default function MentorChat({ locale, context }: { locale: number; contex
   }
 
   return <main className="min-w-0 space-y-5">
-    <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight"><Bot className="text-accent"/> AI Mentor</h1>
+    <SectionHeading kind="mentor" title="AI Mentor" level={2}/>
     <p className={muted}>{text('Ask about an error, review a piece of code, or get a hint on an algorithm.', 'Спроси об ошибке, попроси разобрать код или получить подсказку по алгоритму.', 'Қате туралы сұра, кодты талдат немесе алгоритм бойынша кеңес ал.')}</p>
     <div className="space-y-3" role="log" aria-live="polite">
       {messages.map(({ role, content, topic }, index) => <article key={index} className={`${panel} space-y-2 p-4 ${role === 'user' ? 'bg-selected' : ''}`}>

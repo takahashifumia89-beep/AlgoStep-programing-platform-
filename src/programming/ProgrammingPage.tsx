@@ -1,3 +1,4 @@
+import SectionHeading from "../SectionHeading";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { apiError } from "../accountApi";
@@ -35,7 +36,7 @@ export default function ProgrammingPage({ userId, locale, page, view, onSection,
 
   return (
     <main ref={sections} tabIndex={-1} className="algo-page algo-content algo-stack">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
+      <SectionHeading kind={page} title={heading ?? ""}/>
       {!!error && <p role="alert" className="text-danger">{apiError(error, locale)} <button onClick={retry}>{t(L("Повторить", "Retry", "Қайталау"))}</button></p>}
       {userId && (!ready || saving) && !error && <p role="status" className="algo-subtle">{t(L("Синхронизация с аккаунтом…", "Syncing with your account…", "Тіркелгімен синхрондалуда…"))}</p>}
       {page === "skills" && <>

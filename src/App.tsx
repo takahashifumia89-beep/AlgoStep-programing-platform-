@@ -1,3 +1,4 @@
+import SectionHeading from './SectionHeading'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Code2, LogOut, Moon, Sun } from 'lucide-react'
 import AccountForm from './AccountForm'
@@ -136,7 +137,7 @@ export default function App() {
       <nav className="work-rail" aria-label={text('Workspace sections', 'Разделы Enkodra', 'Enkodra бөлімдері')}>
         {workspaceItems.map(([id, Icon, label]) => <button className={btn} key={id}
           aria-current={workspace === id ? 'page' : undefined} onClick={() => openPage(id)}>
-          <Icon size={17}/>{label[locale]}
+          <span className="enkodra-rail-icon" aria-hidden="true"><Icon size={16}/></span>{label[locale]}
         </button>)}
       </nav>
       <div className="min-w-0">
@@ -145,7 +146,7 @@ export default function App() {
             ? <Compiler locale={locale} dark={theme === 'dark'} onMentor={openMentor} mentorOpen={route === 'mentor'}
                 mentor={user ? <MentorChat key={mentorContext?.code ?? 'chat'} locale={locale} context={mentorContext}/>
                   : <section className="space-y-3">
-                      <h2 className="text-xl font-bold">AI Mentor</h2>
+                      <SectionHeading kind="mentor" title="AI Mentor" level={2}/>
                       <p className={muted}>{text('Sign in to analyze code with AI.', 'Войди, чтобы разобрать код вместе с ИИ.', 'Кодты AI арқылы талдау үшін кір.')}</p>
                       <button className={primary} onClick={() => go('login', '?next=%2Fmentor')}>{text('Sign in', 'Войти', 'Кіру')}</button>
                     </section>}/>

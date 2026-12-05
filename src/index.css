@@ -140,3 +140,75 @@ body { background: var(--site-page); color: var(--site-ink); }
 .enkodra-comparison dd { font: 700 1.45rem ui-monospace, monospace; color:var(--site-accent); }
 .enkodra-comparison dt { font-size:.76rem; color:var(--site-muted); }
 @media (max-width: 640px) { .enkodra-demo { transform:none; } }
+
+.enkodra-demo-stage { position: relative; isolation: isolate; padding-block: 1rem; }
+.enkodra-circuit {
+  position: absolute; z-index: -1; pointer-events: none;
+  inset: -22% auto auto -12%; width: 125%; height: 148%;
+  color: #9eea74; opacity: .63;
+}
+.enkodra-signal { stroke-dasharray: 38 640; stroke-dashoffset: 38; animation: enkodra-signal 2.2s ease-out both; }
+@keyframes enkodra-signal { to { stroke-dashoffset: -540; opacity: 0; } }
+.enkodra-terminal-lights { display:flex; gap:.26rem; align-items:center; }
+.enkodra-terminal-lights i { width:.4rem; height:.4rem; border-radius:50%; background:currentColor; color:var(--site-accent); opacity:.48; }
+.enkodra-terminal-lights i:nth-child(2) { color:var(--site-caution); opacity:.75; }
+.enkodra-terminal-lights i:last-child { opacity:1; }
+.enkodra-course-card {
+  position:relative; isolation:isolate; overflow:hidden;
+  --decoration:var(--site-accent);
+  transition: transform .18s ease, border-color .18s ease;
+}
+.enkodra-course-card[data-tone="warm"] { --decoration:var(--site-caution); }
+.enkodra-course-card::before {
+  content:""; position:absolute; z-index:-1; width:5.8rem; height:5.8rem; inset:-2.25rem -2rem auto auto;
+  border:1px solid var(--decoration); border-radius:1.25rem; transform:rotate(37deg);
+  box-shadow: 0 0 0 .52rem var(--site-surface), 0 0 0 .57rem var(--decoration);
+  opacity:.2; pointer-events:none;
+}
+.enkodra-feature-icon {
+  display:grid; place-items:center; width:2.7rem; height:2.7rem; margin-bottom:.9rem; border-radius:.85rem;
+  color:var(--decoration); background:color-mix(in srgb, var(--decoration) 14%, var(--site-surface));
+}
+.enkodra-rail-icon {
+  display:grid; place-items:center; width:1.8rem; height:1.8rem; flex:none; border-radius:.58rem;
+  color:var(--site-accent); background:color-mix(in srgb, var(--site-accent) 12%, var(--site-surface));
+  transition: transform .16s ease;
+}
+@media (hover: hover) {
+  .enkodra-course-card:hover { transform:translateY(-3px); border-color:var(--decoration); }
+  .work-rail button:hover .enkodra-rail-icon { transform:translateY(-2px); }
+}
+@media (max-width: 480px) { .enkodra-terminal-lights { display:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .enkodra-signal { display:none; }
+  .enkodra-course-card:hover, .work-rail button:hover .enkodra-rail-icon { transform:none; }
+}
+
+.section-heading {
+  --section-accent: var(--site-accent);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: .85rem; min-height: 5.3rem;
+  padding: .85rem clamp(.85rem, 3vw, 1.35rem);
+  border: 1px solid var(--site-line); border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--section-accent) 12%, transparent), transparent 56%), var(--site-surface);
+}
+.section-heading[data-kind="test"], .section-heading[data-kind="skills"], .section-heading[data-kind="mentor"] {
+  --section-accent: var(--site-caution);
+}
+.section-heading-icon {
+  display:grid; place-items:center; flex:none; width:2.65rem; height:2.65rem; border-radius:.85rem;
+  color:var(--section-accent); background:color-mix(in srgb, var(--section-accent) 14%, var(--site-surface));
+}
+.section-motif {
+  position:absolute; z-index:-1; pointer-events:none; height:135%; width:auto;
+  top:-15%; inset-inline-end:.6rem; color:var(--section-accent); opacity:.24;
+  animation:section-motif-in .28s ease-out both;
+}
+@keyframes section-motif-in { from { opacity:0; transform:translateX(8px); } }
+@media (max-width:480px) {
+  .section-heading { min-height:4.4rem; }
+  .section-motif { opacity:.13; inset-inline-end:-.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-motif { animation:none; }
+}
