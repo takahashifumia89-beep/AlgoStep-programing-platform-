@@ -47,6 +47,9 @@ test('accounts isolate progress and preserve it after signing in again', async (
   assert.equal((await saveCourse('lesson', 'invalid')).status, 400)
   assert.deepEqual((await saveCourse('lesson', '1:2')).body.lessons, ['1:2'])
   assert.deepEqual((await saveCourse('lesson', '1:2')).body.lessons, ['1:2'])
+  assert.equal((await saveCourse('lesson', '1:38')).status, 400)
+  assert.equal((await saveCourse('lesson', '9:5')).status, 400)
+  assert.deepEqual((await saveCourse('lesson', '1:37')).body.lessons, ['1:2', '1:37'])
   assert.deepEqual((await saveCourse('practice', 1)).body.practice, [1])
   assert.deepEqual((await saveCourse('assessment', [1, 2, 3])).body.assessment, [1, 2, 3])
   assert.deepEqual((await saveCourse('assessment', [2, 3, 1])).body.assessment, [2, 3, 1])
@@ -69,6 +72,6 @@ test('accounts isolate progress and preserve it after signing in again', async (
   assert.equal(saved.days.length, 1)
   assert.equal(saved.quizzes[0].score, 10)
   assert.deepEqual((await request('course-progress', { cookie: relogin.cookie.split(';')[0] })).body, {
-    lessons: ['1:2'], practice: [1], assessment: [2, 3, 1],
+    lessons: ['1:2', '1:37'], practice: [1], assessment: [2, 3, 1],
   })
 })

@@ -1,3 +1,5 @@
+import { isCourseLessonKey } from '../src/programming/courseKeys'
+
 async function withCourseSchema<T>(db: D1Database, work: () => Promise<T>): Promise<T> {
   try { return await work() } catch (error) {
     if (!/no such table: (?:main\.)?course_progress/i.test(String(error))) throw error
@@ -30,7 +32,7 @@ export async function saveCourseProgress(db: D1Database, userId: string, event: 
     await withCourseSchema(db, () => db.prepare(`INSERT INTO course_progress (user_id, kind, value) VALUES (?, 'assessment', ?)
       ON CONFLICT (user_id) WHERE kind = 'assessment' DO UPDATE SET value = excluded.value`)
       .bind(userId, JSON.stringify(value)).run())
-  } else if ((kind === 'lesson' && typeof value === 'string' && /^([0-9]|1[0-3]):[0-4]$/.test(value)) ||
+  } else if ((kind === 'lesson' && isCourseLessonKey(value)) ||
              (kind === 'practice' && (value === 0 || value === 1 || value === 2))) {
     await withCourseSchema(db, () => db.prepare('INSERT OR IGNORE INTO course_progress (user_id, kind, value) VALUES (?, ?, ?)')
       .bind(userId, kind, String(value)).run())

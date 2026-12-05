@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isCourseLessonKey } from './courseKeys'
 import { api } from '../accountApi'
 import { readLocal, writeLocal } from '../ui'
 
@@ -11,7 +12,7 @@ function readGuest(): Progress {
   const saved = readLocal<Partial<Progress>>(key, empty)
   const assessment = saved.assessment
   return {
-    lessons: Array.isArray(saved.lessons) ? saved.lessons.filter(value => typeof value === 'string' && /^([0-9]|1[0-3]):[0-4]$/.test(value)) : [],
+    lessons: Array.isArray(saved.lessons) ? saved.lessons.filter(isCourseLessonKey) : [],
     practice: Array.isArray(saved.practice) ? saved.practice.filter(value => value === 0 || value === 1 || value === 2) : [],
     assessment: Array.isArray(assessment) && assessment.length === 3 &&
       assessment.every(value => Number.isInteger(value) && value >= 0 && value <= 3) ? assessment : null,

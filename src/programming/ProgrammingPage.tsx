@@ -11,6 +11,8 @@ import AlgorithmLab from "./AlgorithmLab";
 import { Diagnostic, Practice } from "./SkillAssessment";
 import LanguageQuiz from "./LanguageQuiz";
 import { skills, trackNotes, tracks, units } from "./course";
+import { bookCatalog, courseBooks, extendedLessons, extensionModules, introductionTitle } from "./extendedCourse";
+import { lessonCount } from "./courseKeys";
 import { lessonDetails } from "./lessonDetails";
 import "./programming.css";
 
@@ -95,7 +97,7 @@ function Lessons({
 }) {
   const { t } = useLocale();
   const [track, selectTrack] = useState(() => validIndex(readLocal("algostep-track", 1), tracks.length, 1));
-  const [unit, selectUnit] = useState(() => validIndex(Number(new URLSearchParams(location.search).get("unit") ?? readLocal("algostep-unit", 0)), units.length));
+  const [unit, selectUnit] = useState(() => validIndex(Number(new URLSearchParams(location.search).get("unit") ?? readLocal("algostep-unit", 0)), units.length + extendedLessons(tracks[track].name).length));
   useEffect(() => {
     writeLocal("algostep-track", track);
     writeLocal("algostep-unit", unit);
@@ -106,16 +108,23 @@ function Lessons({
     }
   }, [track, unit]);
   const current = tracks[track];
-  const lesson = units[unit];
+  const extended = extendedLessons(current.name);
+  const lessons = [...units, ...extended];
+  const lesson = lessons[unit];
+  const extra = extended[unit - units.length];
+  const book = courseBooks[current.name];
+  const lessonOptions = lessons.map((item, index) => <option key={index} value={index}>
+    {t(item.name)}{progress.includes(`${track}:${index}`) ? " ✓" : ""}
+  </option>);
   const key = `${track}:${unit}`;
   return (
     <div className="algo-stack">
       <p className="algo-subtle">
         {t(
           L(
-            "14 языков · 70 уроков",
-            "14 languages · 70 lessons",
-            "14 тіл · 70 сабақ",
+            `${tracks.length} языков · ${lessonCount} уроков`,
+            `${tracks.length} languages · ${lessonCount} lessons`,
+            `${tracks.length} тіл · ${lessonCount} сабақ`,
           ),
         )}
       </p>
@@ -127,9 +136,10 @@ function Lessons({
         </label>
         <label className="grid gap-1.5 text-sm font-semibold">{t(L("Тема урока", "Lesson topic", "Сабақ тақырыбы"))}
           <select className={field} value={unit} onChange={event => selectUnit(Number(event.target.value))}>
-            {units.map((item, index) => <option key={index} value={index}>
-              {t(item.name)}{progress.includes(`${track}:${index}`) ? " ✓" : ""}
-            </option>)}
+            <optgroup label={t(introductionTitle)}>{lessonOptions.slice(0, units.length)}</optgroup>
+            {extended.length > 0 && extensionModules.map(({ title, start, end }) =>
+              <optgroup key={start} label={t(title)}>{lessonOptions.slice(units.length + start, units.length + end)}</optgroup>
+            )}
           </select>
         </label>
       </div>
@@ -139,9 +149,9 @@ function Lessons({
           </h3>
           <p>{t(lesson.explanation)}</p>
           <pre>
-            <code>{current.code[unit]}</code>
+            <code>{extra?.code ?? current.code[unit]}</code>
           </pre>
-          <p className="algo-subtle">{trackNotes[track]?.[unit] && t(trackNotes[track][unit])}</p>
+          {trackNotes[track]?.[unit] && <p className="algo-subtle">{t(trackNotes[track][unit])}</p>}
         {lessonDetails[unit] && <section className="algo-stack">
           <h4 className="font-semibold">{t(L("Разбор по шагам", "Step-by-step walkthrough", "Қадамдық талдау"))}</h4>
           <ol className="list-decimal space-y-2 pl-5">{lessonDetails[unit]?.steps.map((step, index) => <li key={index}>{t(step)}</li>)}</ol>
@@ -157,6 +167,10 @@ function Lessons({
             </strong>
             <p>{t(lesson.exercise)}</p>
           </div>
+          {extra && <details className="rounded-lg border border-line p-3">
+            <summary className="cursor-pointer font-semibold">{t(L("Вывод примера", "Example output", "Мысал нәтижесі"))}</summary>
+            <pre className="mt-2">{extra.answer}</pre>
+          </details>}
           <div className="algo-row">
             <button
               className="algo-primary"
@@ -173,7 +187,7 @@ function Lessons({
                     ),
                   )}
             </button>
-            {unit < units.length - 1 ? (
+            {unit < lessons.length - 1 ? (
               <button onClick={() => selectUnit(unit + 1)}>
                 {t(L("Следующий урок", "Next lesson", "Келесі сабақ"))}
                 <ArrowRight size={17} />
@@ -187,6 +201,12 @@ function Lessons({
             <a href={current.url} target="_blank" rel="noreferrer">
               {current.source}
               <ExternalLink size={15} />
+            </a>
+            {book && book[1] !== current.url && <a href={book[1]} target="_blank" rel="noreferrer">
+              {book[0]} <ExternalLink size={15} />
+            </a>}
+            <a href={bookCatalog} target="_blank" rel="noreferrer">
+              Free Programming Books <ExternalLink size={15} />
             </a>
           </div>
         </article>

@@ -71,7 +71,7 @@ export default function Home({ locale, signedIn, onStart, onLogin }: {
     <section id="course" className="mx-auto max-w-7xl space-y-3 px-3 py-5 sm:px-5">
       <div>
         <h2 className="text-3xl font-bold">{text('What you will do', 'Что вас ждёт на курсе', 'Курста не істейсіз')}</h2>
-        <p className={muted}>{text('14 languages and 70 lessons. Start without an account.', '14 языков и 70 уроков. Начни без регистрации.', '14 тіл және 70 сабақ. Тіркеусіз баста.')}</p>
+        <p className={muted}>{text('14 languages and 400 lessons. Start without an account.', '14 языков и 400 уроков. Начни без регистрации.', '14 тіл және 400 сабақ. Тіркеусіз баста.')}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{sections.map(([Icon, heading, description], index) => <article className={`${panel} enkodra-course-card p-4`} data-tone={index % 2 ? "warm" : "green"} key={heading}>
         <span className="enkodra-feature-icon" aria-hidden="true"><Icon size={23}/></span><h3 className="font-bold">{heading}</h3><p className={`mt-2 text-sm leading-relaxed ${muted}`}>{description}</p>
