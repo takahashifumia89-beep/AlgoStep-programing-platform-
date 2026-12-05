@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="320" viewBox="0 0 384 320">
+  <g fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Terminal window -->
+    <g transform="translate(32 32) rotate(-8 28 21)">
+      <rect width="56" height="42" rx="6"/>
+      <path d="M0 10h56M8 5h1m5 0h1m5 0h1M13 19l7 6-7 6m14 0h14"/>
+    </g>
+    <!-- Database -->
+    <g transform="translate(294 51)">
+      <ellipse cx="19" cy="7" rx="19" ry="7"/>
+      <path d="M0 7v28c0 9 38 9 38 0V7M0 16c0 9 38 9 38 0M0 25c0 9 38 9 38 0"/>
+    </g>
+    <!-- Git branch -->
+    <g transform="translate(152 111) rotate(12 23 27)">
+      <circle cx="9" cy="8" r="5"/><circle cx="9" cy="46" r="5"/><circle cx="37" cy="14" r="5"/>
+      <path d="M9 13v28m28-22c0 18-28 7-28 22"/>
+    </g>
+    <!-- Code brackets -->
+    <path d="m339 174-12 11 12 11m20-22 12 11-12 11m-5-27-10 32"/>
+    <!-- Microchip -->
+    <g transform="translate(59 204) rotate(-12 24 24)">
+      <rect x="7" y="7" width="34" height="34" rx="5"/><rect x="16" y="16" width="16" height="16" rx="2"/>
+      <path d="M16 0v7m8-7v7m8-7v7M16 41v7m8-7v7m8-7v7M0 16h7m-7 8h7m-7 8h7m34-16h7m-7 8h7m-7 8h7"/>
+    </g>
+    <!-- Flow chart -->
+    <g transform="translate(229 253)">
+      <rect x="15" width="22" height="12" rx="3"/><rect y="31" width="17" height="12" rx="3"/><rect x="35" y="31" width="17" height="12" rx="3"/>
+      <path d="M26 12v10M8.5 31v-9h35v9"/>
+    </g>
+    <path d="M13 138h8m-4-4v8M233 31h8m-4-4v8M179 275h8m-4-4v8M310 228h8m-4-4v8"/>
+  </g>
+</svg>

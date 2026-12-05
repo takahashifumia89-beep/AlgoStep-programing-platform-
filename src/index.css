@@ -213,6 +213,9 @@ body { background: var(--site-page); color: var(--site-ink); }
 }
 
 .enkodra-site {
+  --code-pattern: url("./assets/code-pattern.svg");
+  position: relative;
+  isolation: isolate;
   background:
     radial-gradient(ellipse 34rem 28rem at 100% 12rem, color-mix(in srgb,var(--site-accent) 8%,transparent), transparent 82%),
     radial-gradient(ellipse 30rem 26rem at 0% 42rem, color-mix(in srgb,var(--site-caution) 8%,transparent), transparent 85%),
@@ -220,3 +223,26 @@ body { background: var(--site-page); color: var(--site-ink); }
     var(--site-page);
 }
 .enkodra-site footer { background:color-mix(in srgb,var(--site-page) 90%,transparent); }
+
+.enkodra-site::before,
+.enkodra-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--site-accent);
+  mask: var(--code-pattern) center top / 24rem 20rem repeat;
+  opacity: .17;
+}
+.enkodra-hero::after {
+  background-color: #c5f681;
+  opacity: .16;
+}
+@media (max-width: 640px) {
+  .enkodra-site::before,
+  .enkodra-hero::after {
+    mask-size: 18rem 15rem;
+    opacity: .11;
+  }
+}
